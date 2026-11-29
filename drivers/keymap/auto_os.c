@@ -25,8 +25,11 @@ enum evidence {
 };
 enum host_os { OS_UNKNOWN, OS_WIN, OS_APPLE };
 
-/* These are stable keymap IDs, not Studio display-order indices. */
+/* These are stable keymap IDs, not Studio display-order indices.
+ * MAC is the default layer, and ZMK never deactivates the default layer, so
+ * Windows is selected by activating the WIN layer on top of it. */
 #define MAC_LAYER_ID 0
+#define WIN_LAYER_ID 1
 
 struct host_session {
     struct bt_conn *conn; /* retained only until disconnect */
@@ -211,15 +214,16 @@ static void update_layout(struct k_work *work) {
         }
     }
 
-    /* WIN until there is a settled Apple fingerprint. Never save a guess. */
-    bool mac = os == OS_APPLE;
-    if (zmk_keymap_layer_active(MAC_LAYER_ID) != mac) {
-        int rc = mac ? zmk_keymap_layer_activate(MAC_LAYER_ID, false)
-                     : zmk_keymap_layer_deactivate(MAC_LAYER_ID, false);
+    /* WIN until there is a settled Apple fingerprint. Never save a guess.
+     * USB carries no host fingerprint: keep the current layout there. */
+    bool win = os != OS_APPLE;
+    if (endpoint.transport == ZMK_TRANSPORT_BLE && zmk_keymap_layer_active(WIN_LAYER_ID) != win) {
+        int rc = win ? zmk_keymap_layer_activate(WIN_LAYER_ID, false)
+                     : zmk_keymap_layer_deactivate(WIN_LAYER_ID, false);
         if (rc < 0) {
             LOG_ERR("Could not apply automatic host layout (%d)", rc);
         } else {
-            LOG_INF("Automatic Bluetooth layout: %s", mac ? "Apple" : "WIN");
+            LOG_INF("Automatic Bluetooth layout: %s", win ? "WIN" : "Apple");
         }
     }
     /* Preserve any immediate request queued by a callback during this run. */
