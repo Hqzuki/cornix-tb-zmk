@@ -25,8 +25,12 @@ enum evidence {
 };
 enum host_os { OS_UNKNOWN, OS_WIN, OS_APPLE };
 
-/* These are stable keymap IDs, not Studio display-order indices. */
-#define MAC_LAYER_ID 1
+/* These are stable keymap IDs, not Studio display-order indices.
+ * The layer order is MAC (0, default), WIN (1). ZMK never deactivates the
+ * default layer, so Windows is selected by activating WIN on top of MAC
+ * (cornix-zmk-custom had WIN first and activated MAC on top instead). */
+#define MAC_LAYER_ID 0
+#define WIN_LAYER_ID 1
 
 struct host_session {
     struct bt_conn *conn; /* retained only until disconnect */
@@ -212,14 +216,14 @@ static void update_layout(struct k_work *work) {
     }
 
     /* WIN until there is a settled Apple fingerprint. Never save a guess. */
-    bool mac = os == OS_APPLE;
-    if (zmk_keymap_layer_active(MAC_LAYER_ID) != mac) {
-        int rc = mac ? zmk_keymap_layer_activate(MAC_LAYER_ID, false)
-                     : zmk_keymap_layer_deactivate(MAC_LAYER_ID, false);
+    bool win = os != OS_APPLE;
+    if (zmk_keymap_layer_active(WIN_LAYER_ID) != win) {
+        int rc = win ? zmk_keymap_layer_activate(WIN_LAYER_ID, false)
+                     : zmk_keymap_layer_deactivate(WIN_LAYER_ID, false);
         if (rc < 0) {
             LOG_ERR("Could not apply automatic host layout (%d)", rc);
         } else {
-            LOG_INF("Automatic Bluetooth layout: %s", mac ? "Apple" : "WIN");
+            LOG_INF("Automatic Bluetooth layout: %s", win ? "WIN" : "Apple");
         }
     }
     /* Preserve any immediate request queued by a callback during this run. */
