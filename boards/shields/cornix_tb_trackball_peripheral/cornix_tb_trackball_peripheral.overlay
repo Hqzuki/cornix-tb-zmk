@@ -34,7 +34,7 @@
         /* Sensor at 1976 CPI (finer detection), output halved: ~988 effective. */
         res-cpi = <1596>;
         output-divisor = <2>;
-        poll-interval-ms = <5>;
+        poll-interval-ms = <15>; /* matches the 15 ms host interval */
         /* Raw sensor output: no deadzone (user wants no motion shaping). */
         deadzone = <0>;
     };
