@@ -20,11 +20,9 @@ static int os_key_press(struct zmk_behavior_binding *binding,
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct os_key_config *cfg = dev->config;
     struct os_key_data *data = dev->data;
-    /* MAC is the default (always-active) layer; Windows is the WIN layer
-     * stacked right above it (see auto_os.c). */
-    bool mac = zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(cfg->mac_layer)) &&
-               !zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(cfg->mac_layer + 1));
-    data->pressed_keycode = mac ? cfg->mac_keycode : cfg->win_keycode;
+    data->pressed_keycode =
+        zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(cfg->mac_layer))
+            ? cfg->mac_keycode : cfg->win_keycode;
     struct zmk_behavior_binding key = {.behavior_dev = DEVICE_DT_NAME(DT_NODELABEL(kp)), .param1 = data->pressed_keycode};
     return zmk_behavior_invoke_binding(&key, event, true);
 }

@@ -6,7 +6,7 @@
 #include <mouse-gesture.dtsi>
 
 &zip_mouse_gesture {
-    mac-layer = <0>;
+    mac-layer = <1>;
     stroke-size = <100>;
     movement-threshold = <6>;
     gesture-cooldown-ms = <250>;
@@ -133,7 +133,7 @@
     pan_direction: pan_direction {
         compatible = "custom,input-processor-pan-direction";
         #input-processor-cells = <0>;
-        mac-layer = <0>;
+        mac-layer = <1>;
     };
 
     layer_listeners {
