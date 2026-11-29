@@ -2,6 +2,7 @@ name: Firmware build (UF2)
 run-name: "UF2ビルド · ${{ github.ref_name }}"
 # Push: build only the firmware whose sources changed (right / left / tb), all in
 # parallel, then one "firmware" zip. Manual run (Actions > Run workflow): choose.
+# Put [build all] in the commit message to build every target on push.
 # Build steps follow zmkfirmware/zmk's build-user-config.yml at the pinned ZMK.
 on:
   workflow_dispatch:
@@ -33,6 +34,10 @@ jobs:
           set -eu
           names=""
           add() { names="$names $*"; }
+          # A push whose head commit message contains [build all] builds everything.
+          if [ "$TARGETS" = changed ] && git log -1 --format=%B | grep -qF '[build all]'; then
+            TARGETS=all
+          fi
           case "$TARGETS" in
             all)   add Crorb_right Crorb_left Crorb_tb Crorb_right_reset Crorb_left_reset Crorb_tb_reset ;;
             right) add Crorb_right ;;
