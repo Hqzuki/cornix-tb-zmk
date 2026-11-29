@@ -22,7 +22,7 @@ manifest:
       clone-depth: 1
     - name: zmk-mouse-gesture
       remote: Hqzuki
-      revision: 97332d356ac07df09b68df3f4d60029388d908f5
+      revision: 985fcbcd835765ca5b9f1a76248b7ed8b66d5ec0
     - name: zmk-listeners
       remote: ssbb
       revision: c240ceaf353d3138bea7695eef17049b7ade995b

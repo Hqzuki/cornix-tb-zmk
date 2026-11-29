@@ -6,7 +6,10 @@
 #include <mouse-gesture.dtsi>
 
 &zip_mouse_gesture {
+    /* MAC (0) is the default layer and always active; WIN (1) sits on top for
+     * Windows hosts, so Mac bindings apply whenever WIN is not active. */
     mac-layer = <0>;
+    win-layer = <1>;
     stroke-size = <100>;
     movement-threshold = <6>;
     gesture-cooldown-ms = <250>;

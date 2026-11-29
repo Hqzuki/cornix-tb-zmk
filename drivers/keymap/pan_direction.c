@@ -10,7 +10,9 @@ static int pan_direction_handle(const struct device *dev, struct input_event *ev
                                 struct zmk_input_processor_state *state) {
     const uint8_t *mac_layer = dev->config;
     if (event->type == INPUT_EV_REL && event->code == INPUT_REL_HWHEEL &&
-        zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(*mac_layer))) {
+        zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(*mac_layer)) &&
+        /* MAC is the default layer; WIN is stacked right above it. */
+        !zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(*mac_layer + 1))) {
         event->value = -event->value;
     }
     return ZMK_INPUT_PROC_CONTINUE;
