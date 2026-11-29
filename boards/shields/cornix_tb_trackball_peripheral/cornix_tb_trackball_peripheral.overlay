@@ -32,7 +32,7 @@
                            <&xiao_d 9 GPIO_ACTIVE_HIGH>,
                            <&xiao_d 10 GPIO_ACTIVE_HIGH>;
         /* Sensor at 1976 CPI (finer detection), output halved: ~988 effective. */
-        res-cpi = <1976>;
+        res-cpi = <1596>;
         output-divisor = <2>;
         poll-interval-ms = <5>;
         /* Raw sensor output: no deadzone (user wants no motion shaping). */
