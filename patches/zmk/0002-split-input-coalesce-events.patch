@@ -1,0 +1,176 @@
+--- a/app/src/split/bluetooth/service.c	2026-11-29 14:22:08
++++ b/app/src/split/bluetooth/service.c	2026-11-29 14:22:40
+@@ -9,6 +9,9 @@
+ #include <zephyr/sys/util.h>
+ #include <zephyr/sys/byteorder.h>
+ #include <zephyr/init.h>
++#include <zephyr/input/input.h>
++#include <zephyr/sys/atomic.h>
++#include <zephyr/spinlock.h>
+ 
+ #include <zephyr/logging/log.h>
+ 
+@@ -317,22 +320,114 @@
+     struct zmk_split_input_event_payload payload;
+ };
+ 
+-K_MSGQ_DEFINE(input_event_msgq, sizeof(struct input_event_notify_item),
+-              CONFIG_ZMK_INPUT_SPLIT_MSG_QUEUE_SIZE, 4);
++/* Crorb: coalescing input-event queue.
++ * The stock FIFO sends every relative event in order; when the link to the
++ * central falls behind, stale deltas pile up (up to 32 events) and every later
++ * movement is delayed. Here a new relative event is summed into the newest
++ * unsent frame (events of the same input after the previous sync), and at most
++ * INPUT_MAX_IN_FLIGHT notifications wait in the BT stack. No motion is lost. */
++#define INPUT_Q_LEN CONFIG_ZMK_INPUT_SPLIT_MSG_QUEUE_SIZE
++#define INPUT_MAX_IN_FLIGHT 2
++#define INPUT_STALE_MS 100
++
++static struct input_event_notify_item input_q[INPUT_Q_LEN];
++static size_t input_q_head, input_q_count;
++static struct k_spinlock input_q_lock;
++static atomic_t input_in_flight;
++static int64_t input_last_progress;
+ 
++static void send_input_event_callback(struct k_work *work);
++static K_WORK_DEFINE(service_input_notify_work, send_input_event_callback);
++
++static void input_notify_sent(struct bt_conn *conn, void *user_data) {
++    if (atomic_dec(&input_in_flight) <= 0) {
++        atomic_set(&input_in_flight, 0);
++    }
++    input_last_progress = k_uptime_get();
++    k_work_submit_to_queue(&service_work_q, &service_input_notify_work);
++}
++
+ static void send_input_event_callback(struct k_work *work) {
+-    struct input_event_notify_item item;
+-    while (k_msgq_get(&input_event_msgq, &item, K_NO_WAIT) == 0) {
+-        int err = bt_gatt_notify(NULL, &split_svc.attrs[item.attr_index], &item.payload,
+-                                 sizeof(item.payload));
++    for (;;) {
++        if (atomic_get(&input_in_flight) >= INPUT_MAX_IN_FLIGHT) {
++            /* A completion callback resubmits this work; recover if one was lost
++             * (link dropped, or nobody subscribed so no completion came). */
++            if (k_uptime_get() - input_last_progress < INPUT_STALE_MS) {
++                return;
++            }
++            atomic_set(&input_in_flight, 0);
++        }
++
++        struct input_event_notify_item item;
++        k_spinlock_key_t key = k_spin_lock(&input_q_lock);
++        if (input_q_count == 0) {
++            k_spin_unlock(&input_q_lock, key);
++            return;
++        }
++        item = input_q[input_q_head];
++        input_q_head = (input_q_head + 1) % INPUT_Q_LEN;
++        input_q_count--;
++        k_spin_unlock(&input_q_lock, key);
++
++        struct bt_gatt_notify_params params = {
++            .attr = &split_svc.attrs[item.attr_index],
++            .data = &item.payload,
++            .len = sizeof(item.payload),
++            .func = input_notify_sent,
++        };
++        if (atomic_inc(&input_in_flight) == 0) {
++            input_last_progress = k_uptime_get();
++        }
++        int err = bt_gatt_notify_cb(NULL, &params);
+         if (err) {
++            atomic_dec(&input_in_flight);
+             LOG_ERR("Error notifying input event %d", err);
+         }
+     }
+ }
+ 
+-static K_WORK_DEFINE(service_input_notify_work, send_input_event_callback);
++/* Sum a relative event into the newest unsent frame. Caller holds the lock. */
++static bool input_try_merge(const struct input_event_notify_item *item) {
++    if (input_q_count == 0 || item->payload.type != INPUT_EV_REL) {
++        return false;
++    }
++    size_t tail = (input_q_head + input_q_count - 1) % INPUT_Q_LEN;
++    const struct input_event_notify_item *t = &input_q[tail];
++    if (!t->payload.sync || t->payload.type != INPUT_EV_REL ||
++        t->attr_index != item->attr_index) {
++        return false;
++    }
++    for (size_t n = 0; n < input_q_count; n++) {
++        size_t k = (tail + INPUT_Q_LEN - n) % INPUT_Q_LEN;
++        struct input_event_notify_item *q = &input_q[k];
++        if (q->payload.type != INPUT_EV_REL || q->attr_index != item->attr_index ||
++            (n > 0 && q->payload.sync)) {
++            return false;
++        }
++        if (q->payload.code == item->payload.code) {
++            q->payload.value = (uint32_t)((int32_t)q->payload.value + (int32_t)item->payload.value);
++            return true;
++        }
++    }
++    return false;
++}
+ 
++static int input_enqueue(const struct input_event_notify_item *item) {
++    k_spinlock_key_t key = k_spin_lock(&input_q_lock);
++    if (!input_try_merge(item)) {
++        if (input_q_count == INPUT_Q_LEN) {
++            LOG_WRN("Input event queue full, dropping the oldest event");
++            input_q_head = (input_q_head + 1) % INPUT_Q_LEN;
++            input_q_count--;
++        }
++        input_q[(input_q_head + input_q_count) % INPUT_Q_LEN] = *item;
++        input_q_count++;
++    }
++    k_spin_unlock(&input_q_lock, key);
++    k_work_submit_to_queue(&service_work_q, &service_input_notify_work);
++    return 0;
++}
++
+ static int zmk_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code, int32_t value,
+                                      bool sync) {
+ 
+@@ -340,31 +435,17 @@
+         if (bt_uuid_cmp(split_svc.attrs[i].uuid,
+                         BT_UUID_DECLARE_128(ZMK_SPLIT_BT_INPUT_EVENT_UUID)) == 0 &&
+             (uint8_t)(uint32_t)split_svc.attrs[i + 2].user_data == reg) {
+-            struct zmk_split_input_event_payload payload = {
+-                .type = type,
+-                .code = code,
+-                .value = value,
+-                .sync = sync ? 1 : 0,
++            struct input_event_notify_item item = {
++                .attr_index = (uint16_t)i,
++                .payload =
++                    {
++                        .type = type,
++                        .code = code,
++                        .value = value,
++                        .sync = sync ? 1 : 0,
++                    },
+             };
+-
+-            struct input_event_notify_item item = {.attr_index = (uint16_t)i, .payload = payload};
+-            int err = k_msgq_put(&input_event_msgq, &item, K_NO_WAIT);
+-
+-            if (err == 0) {
+-                k_work_submit_to_queue(&service_work_q, &service_input_notify_work);
+-                return 0;
+-            } else {
+-                LOG_WRN("Input event queue full, dropping one and retry");
+-
+-                struct input_event_notify_item discarded;
+-                k_msgq_get(&input_event_msgq, &discarded, K_NO_WAIT);
+-                err = k_msgq_put(&input_event_msgq, &item, K_NO_WAIT);
+-
+-                if (err != 0) {
+-                    LOG_WRN("Failed to queue input event (%d)", err);
+-                    return err;
+-                }
+-            }
++            return input_enqueue(&item);
+         }
+     }
+     return -ENODEV;

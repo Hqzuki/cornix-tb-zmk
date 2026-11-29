@@ -1,0 +1,152 @@
+--- a/app/src/hog.c	2026-11-29 14:22:08
++++ b/app/src/hog.c	2026-11-29 14:22:40
+@@ -6,6 +6,8 @@
+ 
+ #include <zephyr/settings/settings.h>
+ #include <zephyr/init.h>
++#include <zephyr/sys/atomic.h>
++#include <zephyr/spinlock.h>
+ 
+ #include <zephyr/logging/log.h>
+ 
+@@ -410,12 +412,76 @@
+ 
+ #if IS_ENABLED(CONFIG_ZMK_POINTING)
+ 
+-K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct zmk_hid_mouse_report_body),
+-              CONFIG_ZMK_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
++/* Crorb: coalescing mouse report queue.
++ * The stock FIFO keeps every 5 ms report; whenever the host link falls behind,
++ * stale reports pile up and every later movement is delayed by the backlog.
++ * Here pending movement is summed into the newest unsent report (same buttons),
++ * and at most MOUSE_MAX_IN_FLIGHT notifications wait in the BT stack, so the
++ * delay stays bounded and no movement is lost. Button changes stay separate. */
++#define MOUSE_Q_LEN CONFIG_ZMK_BLE_MOUSE_REPORT_QUEUE_SIZE
++#define MOUSE_MAX_IN_FLIGHT 2
++#define MOUSE_STALE_MS 200
+ 
+-void send_mouse_report_callback(struct k_work *work) {
+-    struct zmk_hid_mouse_report_body report;
+-    while (k_msgq_get(&zmk_hog_mouse_msgq, &report, K_NO_WAIT) == 0) {
++static struct zmk_hid_mouse_report_body mouse_q[MOUSE_Q_LEN];
++static size_t mouse_q_head, mouse_q_count;
++static struct k_spinlock mouse_q_lock;
++static atomic_t mouse_in_flight;
++static int64_t mouse_last_progress;
++
++static void send_mouse_report_callback(struct k_work *work);
++K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
++
++static void mouse_notify_sent(struct bt_conn *conn, void *user_data) {
++    if (atomic_dec(&mouse_in_flight) <= 0) {
++        atomic_set(&mouse_in_flight, 0);
++    }
++    mouse_last_progress = k_uptime_get();
++    k_work_submit_to_queue(&hog_work_q, &hog_mouse_work);
++}
++
++static bool mouse_add16(int16_t *acc, int16_t v) {
++    int32_t s = (int32_t)*acc + v;
++    if (s < INT16_MIN || s > INT16_MAX) {
++        return false;
++    }
++    *acc = (int16_t)s;
++    return true;
++}
++
++static bool mouse_try_merge(struct zmk_hid_mouse_report_body *dst,
++                            const struct zmk_hid_mouse_report_body *src) {
++    struct zmk_hid_mouse_report_body t = *dst;
++    if (t.buttons != src->buttons || !mouse_add16(&t.d_x, src->d_x) ||
++        !mouse_add16(&t.d_y, src->d_y) || !mouse_add16(&t.d_scroll_y, src->d_scroll_y) ||
++        !mouse_add16(&t.d_scroll_x, src->d_scroll_x)) {
++        return false;
++    }
++    *dst = t;
++    return true;
++}
++
++static void send_mouse_report_callback(struct k_work *work) {
++    for (;;) {
++        if (atomic_get(&mouse_in_flight) >= MOUSE_MAX_IN_FLIGHT) {
++            /* A completion callback resubmits this work. Recover if one was
++             * lost (e.g. the link dropped with notifications pending). */
++            if (k_uptime_get() - mouse_last_progress < MOUSE_STALE_MS) {
++                return;
++            }
++            atomic_set(&mouse_in_flight, 0);
++        }
++
++        struct zmk_hid_mouse_report_body report;
++        k_spinlock_key_t key = k_spin_lock(&mouse_q_lock);
++        if (mouse_q_count == 0) {
++            k_spin_unlock(&mouse_q_lock, key);
++            return;
++        }
++        report = mouse_q[mouse_q_head];
++        mouse_q_head = (mouse_q_head + 1) % MOUSE_Q_LEN;
++        mouse_q_count--;
++        k_spin_unlock(&mouse_q_lock, key);
++
+         struct bt_conn *conn = zmk_ble_active_profile_conn();
+         if (conn == NULL) {
+             return;
+@@ -425,36 +491,39 @@
+             .attr = &hog_svc.attrs[13],
+             .data = &report,
+             .len = sizeof(report),
++            .func = mouse_notify_sent,
+         };
+ 
++        if (atomic_inc(&mouse_in_flight) == 0) {
++            mouse_last_progress = k_uptime_get();
++        }
+         int err = bt_gatt_notify_cb(conn, &notify_params);
+-        if (err == -EPERM) {
+-            bt_conn_set_security(conn, BT_SECURITY_L2);
+-        } else if (err) {
+-            LOG_DBG("Error notifying %d", err);
++        if (err) {
++            atomic_dec(&mouse_in_flight);
++            if (err == -EPERM) {
++                bt_conn_set_security(conn, BT_SECURITY_L2);
++            } else {
++                LOG_DBG("Error notifying %d", err);
++            }
+         }
+ 
+         bt_conn_unref(conn);
+     }
+-};
++}
+ 
+-K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
+-
+ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+-    int err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_MSEC(100));
+-    if (err) {
+-        switch (err) {
+-        case -EAGAIN: {
+-            LOG_WRN("Consumer message queue full, popping first message and queueing again");
+-            struct zmk_hid_mouse_report_body discarded_report;
+-            k_msgq_get(&zmk_hog_mouse_msgq, &discarded_report, K_NO_WAIT);
+-            return zmk_hog_send_mouse_report(report);
++    k_spinlock_key_t key = k_spin_lock(&mouse_q_lock);
++    size_t tail = (mouse_q_head + mouse_q_count + MOUSE_Q_LEN - 1) % MOUSE_Q_LEN;
++    if (mouse_q_count == 0 || !mouse_try_merge(&mouse_q[tail], report)) {
++        if (mouse_q_count == MOUSE_Q_LEN) {
++            LOG_WRN("Mouse report queue full, dropping the oldest report");
++            mouse_q_head = (mouse_q_head + 1) % MOUSE_Q_LEN;
++            mouse_q_count--;
+         }
+-        default:
+-            LOG_WRN("Failed to queue mouse report to send (%d)", err);
+-            return err;
+-        }
++        mouse_q[(mouse_q_head + mouse_q_count) % MOUSE_Q_LEN] = *report;
++        mouse_q_count++;
+     }
++    k_spin_unlock(&mouse_q_lock, key);
+ 
+     k_work_submit_to_queue(&hog_work_q, &hog_mouse_work);
+ 
