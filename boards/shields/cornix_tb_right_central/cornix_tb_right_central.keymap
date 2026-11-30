@@ -86,7 +86,7 @@
         layers = <4>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>,
             <&zip_axis_lock>, <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_scaler 1 12>;
+            <&scroll_inertia>, <&zip_scroll_scaler 1 12>;
         /* &pan_direction (Mac-only horizontal flip) removed: after the X axis
          * fix the flip made Mac PAN left/right backwards. */
     };
@@ -131,6 +131,27 @@
             compatible = "custom,behavior-precision";
             #binding-cells = <0>;
         };
+    };
+
+    /* Inertial scrolling on PAN (4), as on Coron. It sends scroll reports
+     * itself, so it sits after the direction transforms and its scale /
+     * scale-div match the scroll scaler that follows. Coron's values are for
+     * a 400 CPI sensor at 8 ms; this ball reports ~800 counts per 15 ms, so
+     * start is scaled by ~3.7, move by 2, and tick / release follow 15 ms. */
+    scroll_inertia: scroll_inertia {
+        compatible = "zmk,input-processor-scroll-inertia";
+        #input-processor-cells = <0>;
+        axis = <0>;
+        layer = <4>;
+        scale = <1>;
+        scale-div = <12>;
+        start = <60>;
+        move = <64>;
+        stop = <1>;
+        tick = <15>;
+        release = <45>;
+        min-events = <6>;
+        span = <5000>;
     };
 
     pan_direction: pan_direction {
