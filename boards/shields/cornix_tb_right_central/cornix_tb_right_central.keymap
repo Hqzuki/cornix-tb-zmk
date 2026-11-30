@@ -53,24 +53,25 @@
 };
 
 &zip_temp_layer {
-    /* Release AML when ESC, Tab, modifiers, or control keys are pressed.
-     * Layer keys (30, 31 = BLUETOOTH layer-taps, 42 = BLUETOOTH, 43 = GESTURE,
-     * 44 = NUMFN) also release it, so a held layer always wins over AML. */
+    /* As on Coron, AML ends 300 ms after the ball stops (see the listener).
+     * The only keys that end it early are LANG2 (42) and LANG1 (45); every
+     * other position is excluded, so typing does not end it. */
     excluded-positions = <
-        1 2 3 4 5 6 7 8 9 10
-        13 14 15 16 17 18 19 20 21 22
-        25 26 27 28 29 32 33 34 35 36 37
-        41 46 47 48
+        0 1 2 3 4 5 6 7 8 9 10 11
+        12 13 14 15 16 17 18 19 20 21 22 23
+        24 25 26 27 28 29 30 31 32 33 34 35 36 37
+        38 39 40 41 43 44 46 47 48
     >;
 };
 
 &cornix_tb_listener {
     /* Sensor is mounted 90 deg from the first guess: swap X/Y; X sign confirmed on hardware, Y not yet. */
     /* &precision_scale halves the cursor while Space (&precision) is held on MOUSE.
-     * &aml_gate drives the AML temp layer (6) only after real ball travel. */
+     * AML (MOUSE layer 6) starts on any ball motion and ends 300 ms after it
+     * stops, as on Coron. */
     input-processors = <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-        <&precision_scale>, <&aml_gate>;
+        <&precision_scale>, <&zip_temp_layer 6 300>;
 
     /* Layer 5 uses desktop gestures, with no pointer output. No axis lock
      * here: its lock threshold and dominance filter swallowed the start of
@@ -107,17 +108,6 @@
         start-delta = <3>;
         max-delta = <16>;
         max-multiplier = <3>;
-    };
-
-    /* Auto-mouse gate: AML (MOUSE layer 6) starts only after 20 counts of ball
-     * travel within 150 ms; micro-vibration is ignored. See drivers/keymap/aml_gate.c. */
-    aml_gate: aml_gate {
-        compatible = "custom,input-processor-aml-gate";
-        #input-processor-cells = <0>;
-        processor = <&zip_temp_layer>;
-        layer = <6>;
-        threshold = <20>;
-        window-ms = <150>;
     };
 
     /* Hold-to-slow pointer (Space on the MOUSE layer), see drivers/keymap/precision.c. */
