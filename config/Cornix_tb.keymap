@@ -349,7 +349,7 @@
             bindings = <
 &trans  &trans  &trans  &trans      &trans  &trans                  &trans  &trans    &trans    &trans    &trans  &trans
 &trans  &trans  &trans  &trans      &trans  &trans                  &trans  &mkp MB1  &mkp MB3  &mkp MB2  &trans  &trans
-&trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans  &mkp MB4  &mkp MB5  &trans    &trans  &trans
+&trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans  &mkp MB4  &trans    &mkp MB5  &trans  &trans
 &trans  &trans  &trans  &precision  &trans  &trans                  &trans  &trans              &trans    &trans  &trans
             >;
 

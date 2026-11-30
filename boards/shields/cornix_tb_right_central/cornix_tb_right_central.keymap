@@ -53,8 +53,7 @@
 };
 
 &zip_temp_layer {
-    /* As on Coron, AML ends 300 ms after the ball stops (see the listener).
-     * The only keys that end it early are LANG2 (42) and LANG1 (45); every
+    /* AML has no time-out; only LANG2 (42) and LANG1 (45) end it. Every
      * other position is excluded, so typing does not end it. */
     excluded-positions = <
         0 1 2 3 4 5 6 7 8 9 10 11
@@ -67,11 +66,11 @@
 &cornix_tb_listener {
     /* Sensor is mounted 90 deg from the first guess: swap X/Y; X sign confirmed on hardware, Y not yet. */
     /* &precision_scale halves the cursor while Space (&precision) is held on MOUSE.
-     * AML (MOUSE layer 6) starts on any ball motion and ends 300 ms after it
-     * stops, as on Coron. */
+     * AML (MOUSE layer 6) starts on any ball motion, as on Coron (timeout 0:
+     * it stays until LANG1/LANG2). */
     input-processors = <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-        <&precision_scale>, <&zip_temp_layer 6 300>;
+        <&precision_scale>, <&zip_temp_layer 6 0>;
 
     /* Layer 5 uses desktop gestures, with no pointer output. No axis lock
      * here: its lock threshold and dominance filter swallowed the start of
