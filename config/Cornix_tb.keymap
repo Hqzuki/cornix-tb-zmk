@@ -291,7 +291,9 @@
 &kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &kp SPACE  &lt 4 LANG2  &mo 5                               &mo 2  &kp LANG1             &nav_left  &nav_down        &nav_right
             >;
 
-            sensor-bindings = <&inc_dec_kp LG(LS(S)) LA(PSCRN) &inc_dec_kp C_AC_ZOOM_IN C_AC_ZOOM_OUT>;
+            sensor-bindings =
+                <&inc_dec_kp (LG(LS(S))) LA(PSCRN)>,
+                <&inc_dec_kp (LC(EQUAL)) LC(MINUS)>;
         };
 
         NUMFN {
