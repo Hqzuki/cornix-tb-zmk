@@ -20,3 +20,9 @@ properties:
   window-ms:
     type: int
     default: 150
+  suspend-layers:
+    type: array
+    description: Layers that switch AML off while active; AML returns when they are all released
+  cancel-positions:
+    type: array
+    description: Key positions that, pressed while AML is suspended, keep it from coming back

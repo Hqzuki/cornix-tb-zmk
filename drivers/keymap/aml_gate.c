@@ -3,6 +3,11 @@
  * ball has really moved, so micro-vibration (a finger brushing the ball while
  * typing on the keys next to it) does not switch to the MOUSE layer.
  * The cursor itself is not affected: every event continues down the chain.
+ *
+ * Suspend: while one of suspend-layers (NUMFN, BLUETOOTH, PAN, GESTURE) is
+ * active, AML is switched off so that layer's keys work, and it comes back
+ * when the last of them is released. Pressing a resume-cancel position
+ * (LANG1/LANG2) during that time drops the suspension, so AML stays off.
  */
 #define DT_DRV_COMPAT custom_input_processor_aml_gate
 
@@ -11,6 +16,10 @@
 #include <zephyr/input/input.h>
 #include <drivers/input_processor.h>
 #include <zmk/keymap.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/events/position_state_changed.h>
+#include <zephyr/sys/atomic.h>
 
 struct aml_gate_config {
     const struct device *temp_layer;
@@ -18,7 +27,22 @@ struct aml_gate_config {
     uint32_t timeout_ms;
     uint16_t threshold;
     uint16_t window_ms;
+    const uint8_t *suspend_layers;
+    size_t num_suspend_layers;
+    const uint16_t *cancel_positions;
+    size_t num_cancel_positions;
 };
+
+static atomic_t aml_suspended;
+
+static bool suspend_layer_active(const struct aml_gate_config *cfg) {
+    for (size_t i = 0; i < cfg->num_suspend_layers; i++) {
+        if (zmk_keymap_layer_active(cfg->suspend_layers[i])) {
+            return true;
+        }
+    }
+    return false;
+}
 
 struct aml_gate_data {
     int32_t travel;
@@ -34,6 +58,11 @@ static int aml_gate_handle(const struct device *dev, struct input_event *event,
 
     if (event->type != INPUT_EV_REL ||
         (event->code != INPUT_REL_X && event->code != INPUT_REL_Y)) {
+        return ZMK_INPUT_PROC_CONTINUE;
+    }
+    /* Another layer is held (or AML is suspended for it): leave AML alone. */
+    if (atomic_get(&aml_suspended) || suspend_layer_active(cfg)) {
+        data->travel = 0;
         return ZMK_INPUT_PROC_CONTINUE;
     }
     /* Already in AML: keep feeding the temp layer so it behaves as before. */
@@ -60,15 +89,68 @@ static const struct zmk_input_processor_driver_api aml_gate_api = {
 };
 
 #define AML_GATE_INST(n)                                                                         \
+    static const uint8_t aml_gate_suspend_layers_##n[] = DT_INST_PROP_OR(n, suspend_layers, {}); \
+    static const uint16_t aml_gate_cancel_positions_##n[] =                                       \
+        DT_INST_PROP_OR(n, cancel_positions, {});                                                 \
     static const struct aml_gate_config aml_gate_config_##n = {                                  \
         .temp_layer = DEVICE_DT_GET(DT_INST_PHANDLE(n, processor)),                               \
         .layer = DT_INST_PROP(n, layer),                                                          \
         .timeout_ms = DT_INST_PROP(n, timeout_ms),                                                \
         .threshold = DT_INST_PROP(n, threshold),                                                  \
         .window_ms = DT_INST_PROP(n, window_ms),                                                  \
+        .suspend_layers = aml_gate_suspend_layers_##n,                                            \
+        .num_suspend_layers = DT_INST_PROP_LEN_OR(n, suspend_layers, 0),                          \
+        .cancel_positions = aml_gate_cancel_positions_##n,                                        \
+        .num_cancel_positions = DT_INST_PROP_LEN_OR(n, cancel_positions, 0),                      \
     };                                                                                           \
     static struct aml_gate_data aml_gate_data_##n;                                               \
     DEVICE_DT_INST_DEFINE(n, NULL, NULL, &aml_gate_data_##n, &aml_gate_config_##n, POST_KERNEL,  \
                           CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &aml_gate_api);
 
 DT_INST_FOREACH_STATUS_OKAY(AML_GATE_INST)
+
+#if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
+/* Suspend/resume handling for the (single) AML gate instance. */
+#define AML_GATE_DEV DEVICE_DT_INST_GET(0)
+
+static void aml_resume(const struct aml_gate_config *cfg) {
+    /* Re-arm through the temp-layer processor so its own state stays in sync.
+     * It only reads the layer / timeout params, not the event. */
+    static struct input_event dummy = {.type = INPUT_EV_REL, .code = INPUT_REL_X, .value = 0};
+    zmk_input_processor_handle_event(cfg->temp_layer, &dummy, cfg->layer, cfg->timeout_ms, NULL);
+}
+
+static int aml_gate_listener(const zmk_event_t *eh) {
+    const struct aml_gate_config *cfg = AML_GATE_DEV->config;
+
+    const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(eh);
+    if (pos != NULL) {
+        if (pos->state && atomic_get(&aml_suspended)) {
+            for (size_t i = 0; i < cfg->num_cancel_positions; i++) {
+                if (cfg->cancel_positions[i] == pos->position) {
+                    atomic_set(&aml_suspended, 0);
+                    break;
+                }
+            }
+        }
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
+    if (as_zmk_layer_state_changed(eh) == NULL) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
+    bool other = suspend_layer_active(cfg);
+    if (other && zmk_keymap_layer_active(cfg->layer)) {
+        atomic_set(&aml_suspended, 1);
+        zmk_keymap_layer_deactivate(cfg->layer, false);
+    } else if (!other && atomic_cas(&aml_suspended, 1, 0)) {
+        aml_resume(cfg);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(aml_gate, aml_gate_listener);
+ZMK_SUBSCRIPTION(aml_gate, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(aml_gate, zmk_position_state_changed);
+#endif

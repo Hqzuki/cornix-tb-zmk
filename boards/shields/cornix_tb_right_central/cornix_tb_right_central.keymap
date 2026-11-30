@@ -118,6 +118,10 @@
         layer = <6>;
         threshold = <20>;
         window-ms = <150>;
+        /* Holding NUMFN, BLUETOOTH, PAN or GESTURE pauses AML; it returns to
+         * MOUSE when released, unless LANG2 (42) / LANG1 (45) was pressed. */
+        suspend-layers = <2 3 4 5>;
+        cancel-positions = <42 45>;
     };
 
     /* Hold-to-slow pointer (Space on the MOUSE layer), see drivers/keymap/precision.c. */
