@@ -348,8 +348,8 @@
             display-name = "MOUSE";
             bindings = <
 &trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mod_pass  &mod_pass  &mod_pass  &mod_pass  &trans
-&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mkp MB1   &mkp MB3   &mkp MB2   &mod_pass  &trans
-&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass  &trans     &trans     &mod_pass  &mkp MB4   &mod_pass  &mkp MB5   &trans     &mod_pass
+&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mb_pass MB1  &mb_pass MB3  &mb_pass MB2  &mod_pass  &trans
+&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass  &trans     &trans     &mod_pass  &mb_pass MB4  &mod_pass  &mb_pass MB5  &trans     &mod_pass
 &trans     &trans     &trans     &precision  &trans     &trans                         &trans     &trans                &trans     &trans     &trans
             >;
 

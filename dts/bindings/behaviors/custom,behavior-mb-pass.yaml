@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+description: Mouse button that is transparent on Windows while Win is held (Win+L in AML)
+compatible: "custom,behavior-mb-pass"
+include: one_param.yaml
+properties:
+  mkp:
+    type: phandle
+    required: true
+    description: The mouse key press behavior to wrap (&mkp)
+  win-layer:
+    type: int
+    default: -1
+    description: Layer that is active when the host is Windows
+  pass-mods:
+    type: int
+    required: true
+    description: Modifier mask (Win) that makes the key transparent on Windows

@@ -146,6 +146,16 @@
         /* MOUSE-layer character keys: nothing alone, the key below while
          * Cmd/Ctrl/Alt (either side) is held, so shortcuts work in AML;
          * with Shift alone the key is typed and AML ends. */
+        /* MOUSE-layer mouse buttons: on Windows (WIN layer 1) with Win held
+         * they step aside, so Win+L (lock) works in AML. */
+        mb_pass: mb_pass {
+            compatible = "custom,behavior-mb-pass";
+            #binding-cells = <1>;
+            mkp = <&mkp>;
+            win-layer = <1>;
+            pass-mods = <(MOD_LGUI | MOD_RGUI)>;
+        };
+
         mod_pass: mod_pass {
             compatible = "custom,behavior-mod-pass";
             #binding-cells = <0>;
