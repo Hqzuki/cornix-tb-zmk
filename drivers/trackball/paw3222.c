@@ -18,11 +18,13 @@
 LOG_MODULE_REGISTER(cornix_paw, CONFIG_ZMK_LOG_LEVEL);
 
 /* PAW3222 OPERATION_MODE (0x05) automatic Sleep1/2/3 downshift bits.
- * They are OFF while the keyboard is awake: a downshifted sensor samples
- * slowly, so after each short pause the first small movement arrives late
- * (fine, slow ball movement felt laggy). They are turned ON only when the
- * device is suspended (System OFF), to save power while sleeping. */
+ * They were kept OFF while awake (e0b7482) because the first small movement
+ * after a pause felt late, but that was before the split-lag fixes
+ * (right-central topology, 7.5 ms links, coalesced motion). Trial: all three
+ * ON while awake too, to save battery. If the lag returns, drop stages from
+ * PAW3222_AWAKE_SLEEP_MODES (0 = full frame rate while awake). */
 #define PAW3222_SLEEP_MODES (BIT(5) | BIT(4) | BIT(3))
+#define PAW3222_AWAKE_SLEEP_MODES PAW3222_SLEEP_MODES
 
 /* Candidate GPIOs and the detected signal-role mapping, kept in RAM only. */
 struct paw_config {
@@ -60,7 +62,7 @@ static bool configure(const struct paw_config *c, uint16_t cpi) {
     k_sleep(K_MSEC(2));
     if (write_reg(c, 0x09, 0x5a) < 0) { return false; }
     int op = read_reg(c, 0x05);
-    bool ok = op >= 0 && write_reg(c, 0x05, op & ~PAW3222_SLEEP_MODES) >= 0 &&
+    bool ok = op >= 0 && write_reg(c, 0x05, (op & ~PAW3222_SLEEP_MODES) | PAW3222_AWAKE_SLEEP_MODES) >= 0 &&
               write_reg(c, 0x0d, cpi / 38) >= 0 && write_reg(c, 0x0e, cpi / 38) >= 0;
     int lock = write_reg(c, 0x09, 0);
     if (!ok || lock < 0) { return false; }
@@ -69,11 +71,10 @@ static bool configure(const struct paw_config *c, uint16_t cpi) {
     return read_reg(c, 0x00) == 0x30;
 }
 /* Switch the sensor's automatic sleep downshift (see PAW3222_SLEEP_MODES). */
-static int set_sleep_modes(const struct paw_config *c, bool enable) {
+static int set_sleep_modes(const struct paw_config *c, uint8_t modes) {
     if (write_reg(c, 0x09, 0x5a) < 0) { return -EIO; }
     int op = read_reg(c, 0x05);
-    int rc = op < 0 ? op : write_reg(c, 0x05, enable ? (op | PAW3222_SLEEP_MODES)
-                                                     : (op & ~PAW3222_SLEEP_MODES));
+    int rc = op < 0 ? op : write_reg(c, 0x05, (op & ~PAW3222_SLEEP_MODES) | modes);
     int lock = write_reg(c, 0x09, 0);
     return rc < 0 ? rc : lock;
 }
@@ -287,7 +288,7 @@ static int paw_init(const struct device *dev) {
 static void resume_sampling(struct paw_data *d) {
     if (d->port) {
         gpio_pin_interrupt_configure_dt(&d->port->motion, GPIO_INT_DISABLE);
-        set_sleep_modes(d->port, false); /* full frame rate while awake */
+        set_sleep_modes(d->port, PAW3222_AWAKE_SLEEP_MODES);
     }
     atomic_clear(&d->suspended);
     schedule(d, K_NO_WAIT);
@@ -315,10 +316,10 @@ static int paw_pm_action(const struct device *dev, enum pm_device_action action)
             resume_sampling(d);
             return level < 0 ? level : -EBUSY;
         }
-        /* Enable automatic Sleep1/2/3 downshift only while the host sleeps.
+        /* Make sure all of Sleep1/2/3 are on before System OFF.
          * Level sensing is retained by nRF52840 System OFF, unlike an edge.
          */
-        set_sleep_modes(c, true);
+        set_sleep_modes(c, PAW3222_SLEEP_MODES);
         int rc = gpio_pin_interrupt_configure_dt(&c->motion, GPIO_INT_LEVEL_ACTIVE);
         if (rc < 0) { resume_sampling(d); return rc; }
         level = gpio_pin_get_dt(&c->motion);
