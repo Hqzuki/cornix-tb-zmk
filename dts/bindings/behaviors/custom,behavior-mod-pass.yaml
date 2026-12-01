@@ -7,3 +7,7 @@ properties:
     type: int
     required: true
     description: Explicit-modifier mask (MOD_* from dt-bindings/zmk/modifiers.h)
+  end-mods:
+    type: int
+    default: 0
+    description: Mask (e.g. Shift) that, held without `mods`, sends the key below and ends AML

@@ -164,6 +164,9 @@ static bool u8_layer_active(const uint8_t *layers, size_t n) {
     return false;
 }
 
+/* Called by &mod_pass when Shift + a character key is typed in AML. */
+void cornix_aml_end(void) { aml_end(AML_GATE_DEV->config); }
+
 static int aml_gate_listener(const zmk_event_t *eh) {
     const struct aml_gate_config *cfg = AML_GATE_DEV->config;
 

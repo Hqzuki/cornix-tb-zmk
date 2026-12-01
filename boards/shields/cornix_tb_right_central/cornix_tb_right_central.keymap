@@ -142,11 +142,14 @@
         };
 
         /* MOUSE-layer character keys: nothing alone, the key below while
-         * Cmd/Ctrl/Alt (either side) is held, so shortcuts work in AML. */
+         * Cmd/Ctrl/Alt (either side) is held, so shortcuts work in AML;
+         * with Shift alone the key is typed and AML ends. */
         mod_pass: mod_pass {
             compatible = "custom,behavior-mod-pass";
             #binding-cells = <0>;
             mods = <(MOD_LGUI | MOD_RGUI | MOD_LCTL | MOD_RCTL | MOD_LALT | MOD_RALT)>;
+            /* Shift alone + a key is typing: send it and leave AML. */
+            end-mods = <(MOD_LSFT | MOD_RSFT)>;
         };
     };
 
