@@ -139,6 +139,8 @@
         precision: precision {
             compatible = "custom,behavior-precision";
             #binding-cells = <0>;
+            /* With Cmd/Ctrl/Alt held, Space is just Space (Spotlight, IME). */
+            pass-mods = <(MOD_LGUI | MOD_RGUI | MOD_LCTL | MOD_RCTL | MOD_LALT | MOD_RALT)>;
         };
 
         /* MOUSE-layer character keys: nothing alone, the key below while

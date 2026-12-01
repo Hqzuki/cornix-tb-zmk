@@ -2,3 +2,8 @@
 description: Hold to slow the pointer (pairs with custom,input-processor-precision)
 compatible: "custom,behavior-precision"
 include: zero_param.yaml
+properties:
+  pass-mods:
+    type: int
+    default: 0
+    description: While one of these modifiers is held the key is transparent (e.g. Cmd+Space)

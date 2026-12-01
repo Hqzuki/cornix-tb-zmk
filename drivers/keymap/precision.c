@@ -2,6 +2,8 @@
  * Hold-to-slow pointer: a behavior (bound to Space on the MOUSE layer) that is
  * active while held, and an input processor that halves pointer motion while
  * the behavior is held. No extra keymap layer is needed.
+ * While one of `pass-mods` (Cmd/Ctrl/Alt) is held the behavior is transparent
+ * instead, so Cmd+Space / Ctrl+Space still reach the host in AML.
  */
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
@@ -9,15 +11,27 @@
 #include <drivers/behavior.h>
 #include <drivers/input_processor.h>
 #include <zmk/behavior.h>
+#include <zmk/hid.h>
 
 static atomic_t precision_held;
+static atomic_t precision_passed;
 
 /* ---- behavior: custom,behavior-precision ---- */
 #define DT_DRV_COMPAT custom_behavior_precision
 
+struct precision_behavior_config {
+    uint8_t pass_mods;
+};
+
 static int precision_pressed(struct zmk_behavior_binding *binding,
                              struct zmk_behavior_binding_event event) {
-    ARG_UNUSED(binding); ARG_UNUSED(event);
+    ARG_UNUSED(event);
+    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct precision_behavior_config *cfg = dev->config;
+    if (zmk_hid_get_explicit_mods() & cfg->pass_mods) {
+        atomic_set(&precision_passed, 1);
+        return ZMK_BEHAVIOR_TRANSPARENT;
+    }
     atomic_set(&precision_held, 1);
     return ZMK_BEHAVIOR_OPAQUE;
 }
@@ -25,6 +39,9 @@ static int precision_pressed(struct zmk_behavior_binding *binding,
 static int precision_released(struct zmk_behavior_binding *binding,
                               struct zmk_behavior_binding_event event) {
     ARG_UNUSED(binding); ARG_UNUSED(event);
+    if (atomic_cas(&precision_passed, 1, 0)) {
+        return ZMK_BEHAVIOR_TRANSPARENT;
+    }
     atomic_set(&precision_held, 0);
     return ZMK_BEHAVIOR_OPAQUE;
 }
@@ -35,7 +52,10 @@ static const struct behavior_driver_api precision_behavior_api = {
 };
 
 #define PRECISION_BEHAVIOR_INST(n)                                                               \
-    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,                              \
+    static const struct precision_behavior_config precision_behavior_config_##n = {              \
+        .pass_mods = DT_INST_PROP_OR(n, pass_mods, 0),                                           \
+    };                                                                                           \
+    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, &precision_behavior_config_##n, POST_KERNEL,    \
                             CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &precision_behavior_api);
 DT_INST_FOREACH_STATUS_OKAY(PRECISION_BEHAVIOR_INST)
 #undef DT_DRV_COMPAT
