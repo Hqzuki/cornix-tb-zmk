@@ -5,7 +5,7 @@
 ## 挙動
 
 - [レイヤーの挙動](behavior/layers.md)：レイヤー番号、用途、マウス入力による切替
-- [トラックボールの挙動](behavior/trackball.md)：自動配線判定、感度、カーソル加速、微振動カット、PAN／GESTURE
+- [トラックボールの挙動](behavior/trackball.md)：自動配線判定、感度、微振動カット、AML、PAN／GESTURE
 - [LEDの挙動](behavior/leds.md)：左右のLED、色、Bluetoothレイヤーの電池表示、XIAOのLED
 - [電源とスリープ](behavior/power.md)：センサーの省電力モード、5分後のDeep Sleep、復帰方法
 - [BluetoothとOS自動判定](auto-os.md)：接続先ごとの判定方法、制限、確認手順

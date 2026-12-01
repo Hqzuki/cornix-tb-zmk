@@ -30,7 +30,6 @@
 struct aml_gate_config {
     const struct device *temp_layer;
     uint8_t layer;
-    uint32_t timeout_ms;
     uint16_t threshold;
     uint16_t window_ms;
     const uint8_t *suspend_layers;
@@ -78,7 +77,7 @@ static int aml_gate_handle(const struct device *dev, struct input_event *event,
     /* Already in AML: keep feeding the temp layer so it behaves as before. */
     if (zmk_keymap_layer_active(cfg->layer)) {
         data->travel = 0;
-        zmk_input_processor_handle_event(cfg->temp_layer, event, cfg->layer, cfg->timeout_ms, state);
+        zmk_input_processor_handle_event(cfg->temp_layer, event, cfg->layer, 0, state);
         return ZMK_INPUT_PROC_CONTINUE;
     }
     int64_t now = k_uptime_get();
@@ -89,7 +88,7 @@ static int aml_gate_handle(const struct device *dev, struct input_event *event,
     data->travel += abs(event->value);
     if (data->travel >= cfg->threshold) {
         data->travel = 0;
-        zmk_input_processor_handle_event(cfg->temp_layer, event, cfg->layer, cfg->timeout_ms, state);
+        zmk_input_processor_handle_event(cfg->temp_layer, event, cfg->layer, 0, state);
     }
     return ZMK_INPUT_PROC_CONTINUE;
 }
@@ -109,7 +108,6 @@ static const struct zmk_input_processor_driver_api aml_gate_api = {
     static const struct aml_gate_config aml_gate_config_##n = {                                  \
         .temp_layer = DEVICE_DT_GET(DT_INST_PHANDLE(n, processor)),                               \
         .layer = DT_INST_PROP(n, layer),                                                          \
-        .timeout_ms = DT_INST_PROP(n, timeout_ms),                                                \
         .threshold = DT_INST_PROP(n, threshold),                                                  \
         .window_ms = DT_INST_PROP(n, window_ms),                                                  \
         .suspend_layers = aml_gate_suspend_layers_##n,                                            \

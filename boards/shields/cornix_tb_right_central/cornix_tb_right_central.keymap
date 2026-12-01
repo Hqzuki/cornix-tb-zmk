@@ -53,22 +53,13 @@
     hold-while-undecided;
 };
 
-&zip_temp_layer {
-    /* No key position ends AML here (all excluded): &aml_gate ends it when
-     * LANG1/LANG2 is actually sent, so holding LANG2's key for PAN does not. */
-    excluded-positions = <
-        0 1 2 3 4 5 6 7 8 9 10 11
-        12 13 14 15 16 17 18 19 20 21 22 23
-        24 25 26 27 28 29 30 31 32 33 34 35 36 37
-        38 39 40 41 42 43 44 45 46 47 48
-    >;
-};
-
 &cornix_tb_listener {
     /* Sensor is mounted 90 deg from the first guess: swap X/Y; X sign confirmed on hardware, Y not yet. */
     /* &precision_scale halves the cursor while Space (&precision) is held on MOUSE.
-     * &aml_gate drives the AML temp layer (6) only after real ball travel;
-     * no time-out, it stays until LANG1/LANG2. */
+     * &aml_gate drives the AML temp layer (6) only after real ball travel.
+     * No time-out and no key position ends it (&zip_temp_layer has no
+     * excluded-positions, so it never listens to keys); &aml_gate ends it on
+     * LANG1/LANG2. */
     input-processors = <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
         <&precision_scale>, <&aml_gate>;
@@ -88,8 +79,6 @@
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>,
             <&zip_axis_lock>, <&zip_xy_to_scroll_mapper>,
             <&scroll_inertia>, <&zip_scroll_scaler 1 12>;
-        /* &pan_direction (Mac-only horizontal flip) removed: after the X axis
-         * fix the flip made Mac PAN left/right backwards. */
     };
 
     /* While NUMFN or BLUETOOTH is held the ball does nothing: no cursor
@@ -101,15 +90,6 @@
 };
 
 / {
-    cursor_acceleration: cursor_acceleration {
-        compatible = "cornix,input-processor-cursor-acceleration";
-        #input-processor-cells = <0>;
-        mouse-layer = <6>;
-        start-delta = <3>;
-        max-delta = <16>;
-        max-multiplier = <3>;
-    };
-
     /* Auto-mouse gate: AML (MOUSE layer 6) starts only after 20 counts of ball
      * travel within 150 ms; micro-vibration is ignored. See drivers/keymap/aml_gate.c. */
     aml_gate: aml_gate {
@@ -184,12 +164,6 @@
         release = <45>;
         min-events = <6>;
         span = <5000>;
-    };
-
-    pan_direction: pan_direction {
-        compatible = "custom,input-processor-pan-direction";
-        #input-processor-cells = <0>;
-        mac-layer = <0>;
     };
 
     layer_listeners {

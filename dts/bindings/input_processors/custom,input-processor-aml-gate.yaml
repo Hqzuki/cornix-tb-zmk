@@ -10,9 +10,6 @@ properties:
   layer:
     type: int
     required: true
-  timeout-ms:
-    type: int
-    default: 0
   threshold:
     type: int
     default: 20
