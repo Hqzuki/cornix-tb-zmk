@@ -34,6 +34,7 @@ static struct status_state state = {
     STATUS_STATE_DEFAULTS,
     .hide_peer = IS_ENABLED(CONFIG_CRORB_TB),
     .layer_outer = IS_ENABLED(CONFIG_CRORB_LEFT),
+    .bright_battery = IS_ENABLED(CONFIG_CRORB_TB),
 };
 K_MUTEX_DEFINE(state_lock);
 static bool ready;

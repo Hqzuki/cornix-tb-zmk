@@ -21,6 +21,9 @@ struct status_state {
      * LED and only its own battery/charging inside (hide_peer). The stock
      * left shows the central's active layer on its outer LED (layer_outer). */
     bool hide_peer, layer_outer, layer_valid;
+    /* XIAO: its tiny RGB dies do not blend at 13/255, so the BLUETOOTH-layer
+     * battery colour is shown at 100/255 there. */
+    bool bright_battery;
     uint8_t layer;
     /* ZMK activity state is still synchronized for split behavior and sleep.
      * It does not select a separate LED mode. */
@@ -187,8 +190,10 @@ static inline struct status_frame status_render(const struct status_state *s, in
      * the displayed layer. Unknown is dark, distinct from a measured 0%. */
     if (s->layer_valid && s->layer == STATUS_LAYER_BLUETOOTH) {
         if (s->battery_valid) {
-            f.inner = s->battery <= 20 ? red :
-                      s->battery <= 50 ? (struct status_rgb){13,8,0} : green;
+            uint8_t v = s->bright_battery ? 100 : 13;
+            f.inner = s->battery <= 20 ? (struct status_rgb){v,0,0} :
+                      s->battery <= 50 ? (struct status_rgb){v,v*8/13,0} :
+                                         (struct status_rgb){0,v,0};
         }
 
     /* Reserve the whole low-battery pattern, including its dark gaps. */
