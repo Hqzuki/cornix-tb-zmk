@@ -4,6 +4,7 @@
  * events forwarded by the XIAO peripheral (see the overlay). */
 #include "../../../config/Cornix_tb.keymap"
 #include <mouse-gesture.dtsi>
+#include <dt-bindings/zmk/modifiers.h>
 
 &zip_mouse_gesture {
     /* MAC (0) is the default layer and always active; WIN (1) sits on top for
@@ -137,6 +138,14 @@
         precision: precision {
             compatible = "custom,behavior-precision";
             #binding-cells = <0>;
+        };
+
+        /* MOUSE-layer character keys: nothing alone, the key below while
+         * Cmd/Ctrl/Alt (either side) is held, so shortcuts work in AML. */
+        mod_pass: mod_pass {
+            compatible = "custom,behavior-mod-pass";
+            #binding-cells = <0>;
+            mods = <(MOD_LGUI | MOD_RGUI | MOD_LCTL | MOD_RCTL | MOD_LALT | MOD_RALT)>;
         };
     };
 

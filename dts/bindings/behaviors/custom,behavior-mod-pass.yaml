@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+description: Does nothing alone; transparent while one of `mods` is held (MOUSE-layer shortcuts)
+compatible: "custom,behavior-mod-pass"
+include: zero_param.yaml
+properties:
+  mods:
+    type: int
+    required: true
+    description: Explicit-modifier mask (MOD_* from dt-bindings/zmk/modifiers.h)

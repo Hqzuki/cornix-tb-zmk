@@ -347,10 +347,10 @@
         MOUSE {
             display-name = "MOUSE";
             bindings = <
-&trans  &none   &none   &none       &none   &none                 &none   &none     &none     &none     &none   &trans
-&trans  &none   &none   &none       &none   &none                 &none   &mkp MB1  &mkp MB3  &mkp MB2  &none   &trans
-&trans  &none   &none   &none       &none   &none  &trans &trans  &none   &mkp MB4  &none     &mkp MB5  &trans  &none
-&trans  &trans  &trans  &precision  &trans  &trans                &trans  &trans              &trans    &trans  &trans
+&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mod_pass  &mod_pass  &mod_pass  &mod_pass  &trans
+&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mkp MB1   &mkp MB3   &mkp MB2   &mod_pass  &trans
+&trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass  &trans     &trans     &mod_pass  &mkp MB4   &mod_pass  &mkp MB5   &trans     &mod_pass
+&trans     &trans     &trans     &precision  &trans     &trans                         &trans     &trans                &trans     &trans     &trans
             >;
 
             sensor-bindings = <&enc_off &enc_off>;
