@@ -6,8 +6,10 @@
  *
  * Suspend: while one of suspend-layers (NUMFN, BLUETOOTH, PAN, GESTURE) is
  * active, AML is switched off so that layer's keys work, and it comes back
- * when the last of them is released. Pressing a resume-cancel position
- * (LANG1/LANG2) during that time drops the suspension, so AML stays off.
+ * when the last of them is released.
+ * Ending AML: sending one of cancel-keycodes (LANG1/LANG2) ends AML, and also
+ * drops a suspension so it does not come back. This is keyed on the keycode,
+ * not the key position, so holding LANG2's key for PAN does not end AML.
  * So does typing on a type-cancel layer (NUMFN): pressing any key there other
  * than the type-cancel-ignore positions (the layer key itself) ends AML.
  */
@@ -21,6 +23,8 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/layer_state_changed.h>
 #include <zmk/events/position_state_changed.h>
+#include <zmk/events/keycode_state_changed.h>
+#include <dt-bindings/zmk/hid_usage_pages.h>
 #include <zephyr/sys/atomic.h>
 
 struct aml_gate_config {
@@ -31,8 +35,8 @@ struct aml_gate_config {
     uint16_t window_ms;
     const uint8_t *suspend_layers;
     size_t num_suspend_layers;
-    const uint16_t *cancel_positions;
-    size_t num_cancel_positions;
+    const uint32_t *cancel_keycodes;
+    size_t num_cancel_keycodes;
     const uint8_t *type_cancel_layers;
     size_t num_type_cancel_layers;
     const uint16_t *type_cancel_ignore;
@@ -96,8 +100,8 @@ static const struct zmk_input_processor_driver_api aml_gate_api = {
 
 #define AML_GATE_INST(n)                                                                         \
     static const uint8_t aml_gate_suspend_layers_##n[] = DT_INST_PROP_OR(n, suspend_layers, {}); \
-    static const uint16_t aml_gate_cancel_positions_##n[] =                                       \
-        DT_INST_PROP_OR(n, cancel_positions, {});                                                 \
+    static const uint32_t aml_gate_cancel_keycodes_##n[] =                                        \
+        DT_INST_PROP_OR(n, cancel_keycodes, {});                                                  \
     static const uint8_t aml_gate_type_cancel_layers_##n[] =                                      \
         DT_INST_PROP_OR(n, type_cancel_layers, {});                                               \
     static const uint16_t aml_gate_type_cancel_ignore_##n[] =                                     \
@@ -110,8 +114,8 @@ static const struct zmk_input_processor_driver_api aml_gate_api = {
         .window_ms = DT_INST_PROP(n, window_ms),                                                  \
         .suspend_layers = aml_gate_suspend_layers_##n,                                            \
         .num_suspend_layers = DT_INST_PROP_LEN_OR(n, suspend_layers, 0),                          \
-        .cancel_positions = aml_gate_cancel_positions_##n,                                        \
-        .num_cancel_positions = DT_INST_PROP_LEN_OR(n, cancel_positions, 0),                      \
+        .cancel_keycodes = aml_gate_cancel_keycodes_##n,                                          \
+        .num_cancel_keycodes = DT_INST_PROP_LEN_OR(n, cancel_keycodes, 0),                        \
         .type_cancel_layers = aml_gate_type_cancel_layers_##n,                                    \
         .num_type_cancel_layers = DT_INST_PROP_LEN_OR(n, type_cancel_layers, 0),                  \
         .type_cancel_ignore = aml_gate_type_cancel_ignore_##n,                                    \
@@ -128,10 +132,18 @@ DT_INST_FOREACH_STATUS_OKAY(AML_GATE_INST)
 #define AML_GATE_DEV DEVICE_DT_INST_GET(0)
 
 static void aml_resume(const struct aml_gate_config *cfg) {
-    /* Re-arm through the temp-layer processor so its own state stays in sync.
-     * It only reads the layer / timeout params, not the event. */
-    static struct input_event dummy = {.type = INPUT_EV_REL, .code = INPUT_REL_X, .value = 0};
-    zmk_input_processor_handle_event(cfg->temp_layer, &dummy, cfg->layer, cfg->timeout_ms, NULL);
+    /* Synchronous, so a LANG keycode that follows right away (tap of a
+     * layer-tap) finds AML already back and can end it. The temp-layer
+     * processor re-syncs its own state on the next ball motion. */
+    zmk_keymap_layer_activate(cfg->layer, false);
+}
+
+static void aml_end(const struct aml_gate_config *cfg) {
+    atomic_set(&aml_suspended, 0);
+    if (zmk_keymap_layer_active(cfg->layer)) {
+        /* The temp-layer processor sees the layer change and clears its state. */
+        zmk_keymap_layer_deactivate(cfg->layer, false);
+    }
 }
 
 static bool u16_in(const uint16_t *list, size_t n, uint32_t v) {
@@ -157,11 +169,24 @@ static int aml_gate_listener(const zmk_event_t *eh) {
 
     const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(eh);
     if (pos != NULL) {
-        if (pos->state && atomic_get(&aml_suspended)) {
-            if (u16_in(cfg->cancel_positions, cfg->num_cancel_positions, pos->position) ||
-                (u8_layer_active(cfg->type_cancel_layers, cfg->num_type_cancel_layers) &&
-                 !u16_in(cfg->type_cancel_ignore, cfg->num_type_cancel_ignore, pos->position))) {
-                atomic_set(&aml_suspended, 0);
+        if (pos->state && atomic_get(&aml_suspended) &&
+            u8_layer_active(cfg->type_cancel_layers, cfg->num_type_cancel_layers) &&
+            !u16_in(cfg->type_cancel_ignore, cfg->num_type_cancel_ignore, pos->position)) {
+            atomic_set(&aml_suspended, 0);
+        }
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
+    const struct zmk_keycode_state_changed *kc = as_zmk_keycode_state_changed(eh);
+    if (kc != NULL) {
+        if (kc->state) {
+            for (size_t i = 0; i < cfg->num_cancel_keycodes; i++) {
+                uint32_t u = cfg->cancel_keycodes[i];
+                if (ZMK_HID_USAGE_PAGE(u) == kc->usage_page &&
+                    ZMK_HID_USAGE_ID(u) == kc->keycode) {
+                    aml_end(cfg);
+                    break;
+                }
             }
         }
         return ZMK_EV_EVENT_BUBBLE;
@@ -184,4 +209,5 @@ static int aml_gate_listener(const zmk_event_t *eh) {
 ZMK_LISTENER(aml_gate, aml_gate_listener);
 ZMK_SUBSCRIPTION(aml_gate, zmk_layer_state_changed);
 ZMK_SUBSCRIPTION(aml_gate, zmk_position_state_changed);
+ZMK_SUBSCRIPTION(aml_gate, zmk_keycode_state_changed);
 #endif

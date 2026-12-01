@@ -54,13 +54,13 @@
 };
 
 &zip_temp_layer {
-    /* AML has no time-out; only LANG2 (42) and LANG1 (45) end it. Every
-     * other position is excluded, so typing does not end it. */
+    /* No key position ends AML here (all excluded): &aml_gate ends it when
+     * LANG1/LANG2 is actually sent, so holding LANG2's key for PAN does not. */
     excluded-positions = <
         0 1 2 3 4 5 6 7 8 9 10 11
         12 13 14 15 16 17 18 19 20 21 22 23
         24 25 26 27 28 29 30 31 32 33 34 35 36 37
-        38 39 40 41 43 44 46 47 48
+        38 39 40 41 42 43 44 45 46 47 48
     >;
 };
 
@@ -120,9 +120,10 @@
         threshold = <20>;
         window-ms = <150>;
         /* Holding NUMFN, BLUETOOTH, PAN or GESTURE pauses AML; it returns to
-         * MOUSE when released, unless LANG2 (42) / LANG1 (45) was pressed. */
+         * MOUSE when released. Sending LANG1/LANG2 ends AML (a tap of the
+         * PAN/LANG2 key does, holding it for PAN does not). */
         suspend-layers = <2 3 4 5>;
-        cancel-positions = <42 45>;
+        cancel-keycodes = <LANG1 LANG2>;
         /* Typing on NUMFN (any key but its &mo 2 at 44) ends AML for good. */
         type-cancel-layers = <2>;
         type-cancel-ignore = <44>;

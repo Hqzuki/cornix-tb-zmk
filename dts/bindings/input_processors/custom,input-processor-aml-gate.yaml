@@ -23,9 +23,9 @@ properties:
   suspend-layers:
     type: array
     description: Layers that switch AML off while active; AML returns when they are all released
-  cancel-positions:
+  cancel-keycodes:
     type: array
-    description: Key positions that, pressed while AML is suspended, keep it from coming back
+    description: Keycodes (e.g. LANG1 LANG2) whose press ends AML, also while it is suspended
   type-cancel-layers:
     type: array
     description: Layers where pressing a key (typing) while AML is suspended ends AML
