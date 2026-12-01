@@ -353,7 +353,7 @@
 &trans     &trans     &trans     &precision  &trans     &trans                         &trans     &trans                &trans     &trans     &trans
             >;
 
-            sensor-bindings = <&enc_off &enc_off>;
+            /* No sensor-bindings: the knobs fall through to MAC/WIN in AML. */
         };
     };
 };
