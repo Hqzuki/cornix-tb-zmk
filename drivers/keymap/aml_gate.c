@@ -8,6 +8,8 @@
  * active, AML is switched off so that layer's keys work, and it comes back
  * when the last of them is released. Pressing a resume-cancel position
  * (LANG1/LANG2) during that time drops the suspension, so AML stays off.
+ * So does typing on a type-cancel layer (NUMFN): pressing any key there other
+ * than the type-cancel-ignore positions (the layer key itself) ends AML.
  */
 #define DT_DRV_COMPAT custom_input_processor_aml_gate
 
@@ -31,6 +33,10 @@ struct aml_gate_config {
     size_t num_suspend_layers;
     const uint16_t *cancel_positions;
     size_t num_cancel_positions;
+    const uint8_t *type_cancel_layers;
+    size_t num_type_cancel_layers;
+    const uint16_t *type_cancel_ignore;
+    size_t num_type_cancel_ignore;
 };
 
 static atomic_t aml_suspended;
@@ -92,6 +98,10 @@ static const struct zmk_input_processor_driver_api aml_gate_api = {
     static const uint8_t aml_gate_suspend_layers_##n[] = DT_INST_PROP_OR(n, suspend_layers, {}); \
     static const uint16_t aml_gate_cancel_positions_##n[] =                                       \
         DT_INST_PROP_OR(n, cancel_positions, {});                                                 \
+    static const uint8_t aml_gate_type_cancel_layers_##n[] =                                      \
+        DT_INST_PROP_OR(n, type_cancel_layers, {});                                               \
+    static const uint16_t aml_gate_type_cancel_ignore_##n[] =                                     \
+        DT_INST_PROP_OR(n, type_cancel_ignore, {});                                               \
     static const struct aml_gate_config aml_gate_config_##n = {                                  \
         .temp_layer = DEVICE_DT_GET(DT_INST_PHANDLE(n, processor)),                               \
         .layer = DT_INST_PROP(n, layer),                                                          \
@@ -102,6 +112,10 @@ static const struct zmk_input_processor_driver_api aml_gate_api = {
         .num_suspend_layers = DT_INST_PROP_LEN_OR(n, suspend_layers, 0),                          \
         .cancel_positions = aml_gate_cancel_positions_##n,                                        \
         .num_cancel_positions = DT_INST_PROP_LEN_OR(n, cancel_positions, 0),                      \
+        .type_cancel_layers = aml_gate_type_cancel_layers_##n,                                    \
+        .num_type_cancel_layers = DT_INST_PROP_LEN_OR(n, type_cancel_layers, 0),                  \
+        .type_cancel_ignore = aml_gate_type_cancel_ignore_##n,                                    \
+        .num_type_cancel_ignore = DT_INST_PROP_LEN_OR(n, type_cancel_ignore, 0),                  \
     };                                                                                           \
     static struct aml_gate_data aml_gate_data_##n;                                               \
     DEVICE_DT_INST_DEFINE(n, NULL, NULL, &aml_gate_data_##n, &aml_gate_config_##n, POST_KERNEL,  \
@@ -120,17 +134,34 @@ static void aml_resume(const struct aml_gate_config *cfg) {
     zmk_input_processor_handle_event(cfg->temp_layer, &dummy, cfg->layer, cfg->timeout_ms, NULL);
 }
 
+static bool u16_in(const uint16_t *list, size_t n, uint32_t v) {
+    for (size_t i = 0; i < n; i++) {
+        if (list[i] == v) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool u8_layer_active(const uint8_t *layers, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        if (zmk_keymap_layer_active(layers[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static int aml_gate_listener(const zmk_event_t *eh) {
     const struct aml_gate_config *cfg = AML_GATE_DEV->config;
 
     const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(eh);
     if (pos != NULL) {
         if (pos->state && atomic_get(&aml_suspended)) {
-            for (size_t i = 0; i < cfg->num_cancel_positions; i++) {
-                if (cfg->cancel_positions[i] == pos->position) {
-                    atomic_set(&aml_suspended, 0);
-                    break;
-                }
+            if (u16_in(cfg->cancel_positions, cfg->num_cancel_positions, pos->position) ||
+                (u8_layer_active(cfg->type_cancel_layers, cfg->num_type_cancel_layers) &&
+                 !u16_in(cfg->type_cancel_ignore, cfg->num_type_cancel_ignore, pos->position))) {
+                atomic_set(&aml_suspended, 0);
             }
         }
         return ZMK_EV_EVENT_BUBBLE;

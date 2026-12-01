@@ -26,3 +26,9 @@ properties:
   cancel-positions:
     type: array
     description: Key positions that, pressed while AML is suspended, keep it from coming back
+  type-cancel-layers:
+    type: array
+    description: Layers where pressing a key (typing) while AML is suspended ends AML
+  type-cancel-ignore:
+    type: array
+    description: Positions that do not count as typing for type-cancel-layers (the layer key)
