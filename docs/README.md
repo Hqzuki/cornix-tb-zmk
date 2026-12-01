@@ -18,7 +18,7 @@
 
 | 変更する内容 | 主なファイル |
 | --- | --- |
-| キー配列・レイヤー名 | `config/crorb.keymap` |
+| キー配列・レイヤー名 | `config/crorb_layout.keymap` |
 | トラックボール入力処理・各レイヤーのセンサー動作 | `boards/shields/crorb_right/crorb_right.keymap` |
 | センサーのピン候補・CPI・デッドゾーン | `boards/shields/crorb_tb/crorb_tb.overlay` |
 | レイヤー／接続先のLED表示 | `drivers/status/patterns.h` |

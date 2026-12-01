@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  * The XIAO trackball is a split peripheral without keys. The central owns the
- * real keymap (config/crorb.keymap); this empty one only satisfies the
+ * real keymap (config/crorb_layout.keymap); this empty one only satisfies the
  * peripheral image (same placeholder as the board's cornix.keymap).
  */
 #include <behaviors.dtsi>

@@ -1,6 +1,6 @@
 # レイヤーの挙動
 
-Crorbのレイヤーは`config/crorb.keymap`の定義順で並びます。現在は7レイヤーです。
+Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます。現在は7レイヤーです。
 
 | ID | 名前 | 用途 |
 | ---: | --- | --- |

@@ -28,4 +28,4 @@ GitHub Actionsの成功した[ビルド](https://github.com/Hqzuki/crorb/actions
 
 ## 開発
 
-キーマップは`config/crorb.keymap`、Keymap Editorの定義は`config/crorb.json`です。PAW3222ドライバーは`drivers/trackball/`、右Central・左Peripheral・XIAOの設定は`boards/shields/crorb_*`にあります。
+キーマップは`config/crorb_layout.keymap`、Keymap Editorの定義は`config/crorb_layout.json`です。PAW3222ドライバーは`drivers/trackball/`、右Central・左Peripheral・XIAOの設定は`boards/shields/crorb_*`にあります。

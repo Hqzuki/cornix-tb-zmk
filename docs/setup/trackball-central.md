@@ -1,6 +1,6 @@
 # Crorb
 
-Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボール）をPeripheralにするTB専用リポジトリです。キーマップは`config/crorb.keymap`、Keymap Editorの定義は`config/crorb.json`です。
+Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボール）をPeripheralにするTB専用リポジトリです。キーマップは`config/crorb_layout.keymap`、Keymap Editorの定義は`config/crorb_layout.json`です。
 
 ## 配線
 
