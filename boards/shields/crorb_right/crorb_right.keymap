@@ -149,9 +149,15 @@
 
     /* Inertial scrolling on PAN (4), as on Coron. It sends scroll reports
      * itself, so it sits after the direction transforms and its scale /
-     * scale-div match the scroll scaler that follows. Coron's values are for
-     * a 400 CPI sensor at 8 ms; this ball reports ~800 counts per 15 ms, so
-     * start is scaled by ~3.7, move by 2, and tick / release follow 15 ms. */
+     * scale-div match the scroll scaler that follows.
+     * Tuned for this PAW3222 (~800 counts per 15 ms report, delivered over
+     * BLE split, so the cadence jitters):
+     * - start/min-events lowered and release/gesture-timeout raised so a
+     *   flick arms reliably despite bursty arrival;
+     * - the module's defaults (decay 990, friction 35) assume 8 ms ticks
+     *   and slow ball speeds; at 15 ms ticks they coasted ~100x the release
+     *   speed and ran into the span cap. decay 960 (~250 ms half-life),
+     *   friction 300 and stop 6 give ~25x and a firm end. */
     scroll_inertia: scroll_inertia {
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
@@ -159,13 +165,19 @@
         layer = <4>;
         scale = <1>;
         scale-div = <12>;
-        start = <60>;
+        start = <30>;
         move = <64>;
-        stop = <1>;
+        min-events = <4>;
+        release = <60>;
+        gesture-timeout = <150>;
         tick = <15>;
-        release = <45>;
-        min-events = <6>;
-        span = <5000>;
+        decay-fast = <960>;
+        decay-slow = <960>;
+        decay-tail = <960>;
+        friction = <300>;
+        stop = <6>;
+        limit = <300>;
+        span = <2000>;
     };
 
     layer_listeners {
