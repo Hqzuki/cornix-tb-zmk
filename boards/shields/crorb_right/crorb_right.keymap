@@ -2,7 +2,7 @@
 /* Cornix RIGHT half = central. The TB-specific editable map is the source of
  * its key layers; the pointer listener/processors below act on the trackball
  * events forwarded by the XIAO peripheral (see the overlay). */
-#include "../../../config/Cornix_tb.keymap"
+#include "../../../config/crorb.keymap"
 #include <mouse-gesture.dtsi>
 #include <dt-bindings/zmk/modifiers.h>
 
@@ -53,7 +53,7 @@
     hold-while-undecided;
 };
 
-&cornix_tb_listener {
+&crorb_listener {
     /* Sensor is mounted 90 deg from the first guess: swap X/Y; X sign confirmed on hardware, Y not yet. */
     /* &precision_scale halves the cursor while Space (&precision) is held on MOUSE.
      * &aml_gate drives the AML temp layer (6) only after real ball travel.

@@ -1,4 +1,4 @@
-# Cornix TB ZMK
+# Crorb
 
 Cornix右手をCentral、Cornix左手とXIAO BLE（PAW3222トラックボール）をPeripheralにするZMKファームウェアです。ボールの動きはZMKのinput splitで右手へ転送され、ZMK StudioとKeymap Editorからキー配列を編集できます。
 
@@ -17,7 +17,7 @@ Cornix右手をCentral、Cornix左手とXIAO BLE（PAW3222トラックボール�
 
 ## ファームウェア
 
-GitHub Actionsの成功した[ビルド](https://github.com/Hqzuki/cornix-tb-zmk/actions)から`firmware`成果物を取得します。
+GitHub Actionsの成功した[ビルド](https://github.com/Hqzuki/crorb/actions)から`firmware`成果物を取得します。
 
 - `Crorb_right`：Cornix右手（Central、ホストには「Crorb」と表示）
 - `Crorb_left`：Cornix左手（Peripheral）
@@ -28,4 +28,4 @@ GitHub Actionsの成功した[ビルド](https://github.com/Hqzuki/cornix-tb-zmk
 
 ## 開発
 
-キーマップは`config/Cornix_tb.keymap`、Keymap Editorの定義は`config/Cornix_tb.json`です。PAW3222ドライバーは`drivers/trackball/`、右Central・左Peripheral・XIAOの設定は`boards/shields/cornix_tb_*`にあります。
+キーマップは`config/crorb.keymap`、Keymap Editorの定義は`config/crorb.json`です。PAW3222ドライバーは`drivers/trackball/`、右Central・左Peripheral・XIAOの設定は`boards/shields/crorb_*`にあります。

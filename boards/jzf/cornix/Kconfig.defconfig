@@ -36,12 +36,12 @@ config ZMK_RGB_UNDERGLOW_EXT_POWER
 endif # BOARD_CORNIX_LEFT
 
 # TB split topology: the left half advertises its own name.
-if BOARD_CORNIX_LEFT && SHIELD_CORNIX_TB_PERIPHERAL
+if BOARD_CORNIX_LEFT && SHIELD_CRORB_LEFT
 
 config ZMK_KEYBOARD_NAME
 	default "Crorb_left"
 
-endif # BOARD_CORNIX_LEFT && SHIELD_CORNIX_TB_PERIPHERAL
+endif # BOARD_CORNIX_LEFT && SHIELD_CRORB_LEFT
 
 # Cornix right = split central that owns the host link (BLE + USB). Every right
 # image (normal and settings_reset) uses these defaults; the shield .conf adds

@@ -1,6 +1,6 @@
 # Bluetoothの自動OS判定
 
-Cornix TBのCornix右手（Central）がPCとのBluetooth接続を担当し、接続先のOSを判定します。
+CrorbのCornix右手（Central）がPCとのBluetooth接続を担当し、接続先のOSを判定します。
 全接続先で自動判定のみを使い、WIN／MACの手動選択・保存・復元はありません。
 OSの判定結果は現在の接続中のRAMだけに保持し、切断すると破棄します。
 Bluetoothのペアリング情報とStudioのキーマップ保存は通常どおり残ります。
@@ -46,7 +46,7 @@ MACにならない場合は、PC側の登録削除と該当接続先のペアリ
 
 `drivers/keymap/auto_os.c`で、固定済みのZMK／Zephyrが提供するGATT読み取りコールバックを使います。
 外部モジュール追加、ZMK forkへの変更、独自Studio RPCは不要です。
-`CONFIG_CORNIX_AUTO_OS_SETTLE_MS`（既定1000ms）で情報収集後の待ち時間を調整できます。
+`CONFIG_CRORB_AUTO_OS_SETTLE_MS`（既定1000ms）で情報収集後の待ち時間を調整できます。
 settings_reset画像と左Peripheralには判定処理を組み込みません。
 
 判定方式は[cormoran/zmk-feature-os-detection](https://github.com/cormoran/zmk-feature-os-detection)のBLE実装を参考にしています。

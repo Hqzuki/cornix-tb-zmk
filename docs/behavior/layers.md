@@ -1,6 +1,6 @@
 # レイヤーの挙動
 
-Cornix TBのレイヤーは`config/Cornix_tb.keymap`の定義順で並びます。現在は7レイヤーです。
+Crorbのレイヤーは`config/crorb.keymap`の定義順で並びます。現在は7レイヤーです。
 
 | ID | 名前 | 用途 |
 | ---: | --- | --- |

@@ -4,7 +4,7 @@
  * SDIO MUST be released while the sensor responds; SPIM with MOSI and MISO
  * on the same pin does not provide that guarantee.
  */
-#define DT_DRV_COMPAT cornix_paw3222_gpio
+#define DT_DRV_COMPAT crorb_paw3222_gpio
 #include <errno.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
@@ -215,7 +215,7 @@ static void sample_work(struct k_work *work) {
         const struct paw_config *base = cfg->pins;
         if (!discover(d, base, cfg->cpi) || !attach(d, &d->active_port)) {
             d->port = NULL;
-            if (++d->misses >= CONFIG_CORNIX_PAW3222_PROBE_ATTEMPTS) {
+            if (++d->misses >= CONFIG_CRORB_PAW3222_PROBE_ATTEMPTS) {
                 LOG_WRN("PAW3222 signal map not found after %u scans; polling stopped", d->misses);
                 return;
             }
@@ -305,7 +305,7 @@ static int paw_pm_action(const struct device *dev, enum pm_device_action action)
             /* Never power off a keyless central without an available wake pin.
              * Do not resurrect exhausted sensor probes on each sleep attempt. */
             atomic_clear(&d->suspended);
-            if (d->misses < CONFIG_CORNIX_PAW3222_PROBE_ATTEMPTS) {
+            if (d->misses < CONFIG_CRORB_PAW3222_PROBE_ATTEMPTS) {
                 schedule(d, K_SECONDS(2)); /* Continue the cancelled probe. */
             }
             return -EBUSY;

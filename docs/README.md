@@ -1,4 +1,4 @@
-# Cornix TB ドキュメント
+# Crorb ドキュメント
 
 機能ごとに説明を分けています。まず知りたい内容のページを開いてください。
 
@@ -18,9 +18,9 @@
 
 | 変更する内容 | 主なファイル |
 | --- | --- |
-| キー配列・レイヤー名 | `config/Cornix_tb.keymap` |
-| トラックボール入力処理・各レイヤーのセンサー動作 | `boards/shields/cornix_tb_right_central/cornix_tb_right_central.keymap` |
-| センサーのピン候補・CPI・デッドゾーン | `boards/shields/cornix_tb_trackball_peripheral/cornix_tb_trackball_peripheral.overlay` |
+| キー配列・レイヤー名 | `config/crorb.keymap` |
+| トラックボール入力処理・各レイヤーのセンサー動作 | `boards/shields/crorb_right/crorb_right.keymap` |
+| センサーのピン候補・CPI・デッドゾーン | `boards/shields/crorb_tb/crorb_tb.overlay` |
 | レイヤー／接続先のLED表示 | `drivers/status/patterns.h` |
 | LED更新・左右への状態同期 | `drivers/status/controller_tb.c` |
 | PAW3222通信・自動判定・省電力処理 | `drivers/trackball/` |

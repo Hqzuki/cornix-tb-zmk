@@ -67,6 +67,6 @@
 
 / {
     behaviors {
-        led_sync: ls { compatible = "cornix,led-sync"; #binding-cells = <2>; };
+        led_sync: ls { compatible = "crorb,led-sync"; #binding-cells = <2>; };
     };
 };

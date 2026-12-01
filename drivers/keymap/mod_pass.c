@@ -22,7 +22,7 @@ struct mod_pass_config {
 };
 
 /* Provided by aml_gate.c; no-op if the gate is not built. */
-__weak void cornix_aml_end(void) {}
+__weak void crorb_aml_end(void) {}
 
 static ATOMIC_DEFINE(mod_pass_passed, MOD_PASS_MAX_POSITIONS);
 
@@ -34,7 +34,7 @@ static int mod_pass_pressed(struct zmk_behavior_binding *binding,
     bool pass = (mods & cfg->mods) != 0;
     if (!pass && (mods & cfg->end_mods)) {
         pass = true;
-        cornix_aml_end();
+        crorb_aml_end();
     }
     if (event.position < MOD_PASS_MAX_POSITIONS) {
         atomic_set_bit_to(mod_pass_passed, event.position, pass);

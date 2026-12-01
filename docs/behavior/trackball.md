@@ -24,7 +24,7 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 - **PAN（レイヤー4）**：X方向を横スクロールへ変換します。軸ロックで動き始めの方向を早めに固定し、スクロール量は`zip_scroll_scaler 1 12`です。弾くと慣性スクロールが続きます（`zmk-input-processor-scroll-inertia`）。
 - **GESTURE（レイヤー5）**：軸ロック後のボール方向をジェスチャーとして解釈し、カーソル移動は出しません。設定はストローク100、移動閾値6、クールダウン250 ms、eager mode有効です。
 - 左右ジェスチャーは仮想デスクトップ移動、上下ジェスチャーはOSのウィンドウ概要操作を送ります。Windows系はWin+Tab、Mac系はControl+↑／↓です。左右はWindows系がWin+Control+←／→、Mac系がControl+←／→です。
-- OS別のキー列は`boards/shields/cornix_tb_right_central/cornix_tb_right_central.keymap`で定義されています。
+- OS別のキー列は`boards/shields/crorb_right/crorb_right.keymap`で定義されています。
 
 ## 自動マウスレイヤー（AML）
 

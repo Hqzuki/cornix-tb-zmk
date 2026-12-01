@@ -24,8 +24,8 @@
         events = <>;
     };
 
-    cornix_tb_paw: paw3222 {
-        compatible = "cornix,paw3222-gpio";
+    crorb_paw: paw3222 {
+        compatible = "crorb,paw3222-gpio";
         /* Scan all four signal pins on every boot; keep 3V3 and GND fixed. */
         autodetect-gpios = <&xiao_d 7 GPIO_ACTIVE_HIGH>,
                            <&xiao_d 8 GPIO_ACTIVE_HIGH>,
@@ -46,10 +46,10 @@
         #address-cells = <1>;
         #size-cells = <0>;
 
-        cornix_tb_split: cornix_tb_split@0 {
+        crorb_split: crorb_split@0 {
             compatible = "zmk,input-split";
             reg = <0>;
-            device = <&cornix_tb_paw>;
+            device = <&crorb_paw>;
         };
     };
 
@@ -57,7 +57,7 @@
      * behavior. The XIAO applies it to its inner LED state (battery colour while
      * the BLUETOOTH layer is held). */
     behaviors {
-        led_sync: ls { compatible = "cornix,led-sync"; #binding-cells = <2>; };
+        led_sync: ls { compatible = "crorb,led-sync"; #binding-cells = <2>; };
     };
 };
 

@@ -1,10 +1,10 @@
-# Cornix TB
+# Crorb
 
-Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボール）をPeripheralにするTB専用リポジトリです。キーマップは`config/Cornix_tb.keymap`、Keymap Editorの定義は`config/Cornix_tb.json`です。
+Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボール）をPeripheralにするTB専用リポジトリです。キーマップは`config/crorb.keymap`、Keymap Editorの定義は`config/crorb.json`です。
 
 ## 配線
 
-右Centralの設定は`boards/shields/cornix_tb_right_central/`、左Peripheralは`boards/shields/cornix_tb_peripheral/`、XIAOは`boards/shields/cornix_tb_trackball_peripheral/`、PAW3222ドライバーは`drivers/trackball/`にあります。
+右Centralの設定は`boards/shields/crorb_right/`、左Peripheralは`boards/shields/crorb_left/`、XIAOは`boards/shields/crorb_tb/`、PAW3222ドライバーは`drivers/trackball/`にあります。
 
 | PAW3222信号 | XIAOピン |
 | --- | --- |
@@ -26,6 +26,6 @@ Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボー�
 
 ## 確認範囲
 
-自動ピン判別やキー・ジェスチャー処理はGitHub Actionsでファームウェアをビルドします。実機の配線、センサー取付方向、無線接続、スリープ復帰は各機材で確認してください。成功したUF2は[GitHub Actions](https://github.com/Hqzuki/cornix-tb-zmk/actions)から取得できます。
+自動ピン判別やキー・ジェスチャー処理はGitHub Actionsでファームウェアをビルドします。実機の配線、センサー取付方向、無線接続、スリープ復帰は各機材で確認してください。成功したUF2は[GitHub Actions](https://github.com/Hqzuki/crorb/actions)から取得できます。
 
 詳しい挙動は[ドキュメント一覧](../README.md)を参照してください。

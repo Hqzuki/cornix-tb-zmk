@@ -283,7 +283,7 @@ static bool observe_read(struct bt_conn *conn, const struct bt_gatt_attr *attr) 
         /* Keep observing throughout the connection. Late discovery must be
          * able to refine a guess, without repeated polls restarting it. */
         s->settled = false;
-        s->deadline = k_uptime_get() + CONFIG_CORNIX_AUTO_OS_SETTLE_MS;
+        s->deadline = k_uptime_get() + CONFIG_CRORB_AUTO_OS_SETTLE_MS;
         reads = s->reads;
         changed = true;
     }

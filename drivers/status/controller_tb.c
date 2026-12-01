@@ -32,8 +32,8 @@ LOG_MODULE_REGISTER(cornix_led, CONFIG_ZMK_LOG_LEVEL);
  *    battery/charging; the peer-link blink is hidden and the outer LED is unused. */
 static struct status_state state = {
     STATUS_STATE_DEFAULTS,
-    .hide_peer = IS_ENABLED(CONFIG_CORNIX_TB_TRACKBALL),
-    .layer_outer = IS_ENABLED(CONFIG_CORNIX_LEFT_PERIPHERAL),
+    .hide_peer = IS_ENABLED(CONFIG_CRORB_TB),
+    .layer_outer = IS_ENABLED(CONFIG_CRORB_LEFT),
 };
 K_MUTEX_DEFINE(state_lock);
 static bool ready;
@@ -77,7 +77,7 @@ static uint8_t displayed_layer(void) {
     return zmk_keymap_layer_default();
 }
 #endif
-int cornix_status_receive(uint32_t profile, uint32_t flags) {
+int crorb_status_receive(uint32_t profile, uint32_t flags) {
     k_mutex_lock(&state_lock, K_FOREVER);
     bool ok = status_receive(&state, profile, flags, k_uptime_get());
     k_mutex_unlock(&state_lock);
@@ -182,7 +182,7 @@ static void render(struct k_work *work) {
 #endif
     /* Send first: enabling the local LED rail may sleep for 10 ms. */
     struct status_frame frame = status_render(&snapshot, now);
-#if IS_ENABLED(CONFIG_CORNIX_TB_TRACKBALL)
+#if IS_ENABLED(CONFIG_CRORB_TB)
     /* The XIAO has no outer LED. */
     frame.outer = (struct status_rgb){0};
 #endif
@@ -210,17 +210,17 @@ static int status_event(const zmk_event_t *eh) {
     wake_render(); /* battery, peer link or activity changed */
     return ZMK_EV_EVENT_BUBBLE;
 }
-ZMK_LISTENER(cornix_led_status, status_event);
-ZMK_SUBSCRIPTION(cornix_led_status, zmk_battery_state_changed);
-ZMK_SUBSCRIPTION(cornix_led_status, zmk_activity_state_changed);
+ZMK_LISTENER(crorb_led_status, status_event);
+ZMK_SUBSCRIPTION(crorb_led_status, zmk_battery_state_changed);
+ZMK_SUBSCRIPTION(crorb_led_status, zmk_activity_state_changed);
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 /* Re-read the highest active layer and sync on press AND release, rather
  * than discovering the change at the next 33 ms animation tick. */
-ZMK_SUBSCRIPTION(cornix_led_status, zmk_layer_state_changed);
-ZMK_SUBSCRIPTION(cornix_led_status, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(crorb_led_status, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(crorb_led_status, zmk_ble_active_profile_changed);
 #endif
 #if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-ZMK_SUBSCRIPTION(cornix_led_status, zmk_split_peripheral_status_changed);
+ZMK_SUBSCRIPTION(crorb_led_status, zmk_split_peripheral_status_changed);
 #else
 static void peer_status(struct bt_conn *conn, bool connected) {
     struct bt_conn_info info;
@@ -239,7 +239,7 @@ static void peer_connected(struct bt_conn *conn, uint8_t err) {
 static void peer_disconnected(struct bt_conn *conn, uint8_t reason) {
     ARG_UNUSED(reason); peer_status(conn, false);
 }
-BT_CONN_CB_DEFINE(cornix_led_peer) = {.connected = peer_connected, .disconnected = peer_disconnected};
+BT_CONN_CB_DEFINE(crorb_led_peer) = {.connected = peer_connected, .disconnected = peer_disconnected};
 #endif
 static int status_init(void) {
     int rc = status_backend_init();

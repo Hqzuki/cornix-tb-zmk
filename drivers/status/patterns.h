@@ -148,9 +148,9 @@ static inline struct status_rgb status_profile_color(uint8_t profile) {
     return profile < 5 ? colors[profile] : (struct status_rgb){7,7,7};
 }
 
-/* Layer ids follow config/Cornix_tb.keymap: MAC, WIN, NUMFN, BLUETOOTH, PAN,
+/* Layer ids follow config/crorb.keymap: MAC, WIN, NUMFN, BLUETOOTH, PAN,
  * GESTURE, MOUSE. Only this keymap exists (the old stock-Cornix table was
- * removed: if a build ever missed one of the CONFIG_CORNIX_* role symbols it
+ * removed: if a build ever missed one of the CONFIG_CRORB_* role symbols it
  * silently picked the stock table, whose colours are all permuted). */
 #define STATUS_LAYER_BLUETOOTH 3
 #define STATUS_LAYER_MOUSE     6 /* auto-mouse temp layer, never shown */

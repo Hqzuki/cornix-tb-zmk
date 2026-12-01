@@ -7,7 +7,7 @@
 
 /* Tells the board-level cornix.keymap (which ZMK picks for cornix_right) to pull
  * in this shield's real keymap instead of its all-&none placeholder. */
-#define CORNIX_TB_RIGHT_CENTRAL_KEYMAP 1
+#define CRORB_RIGHT_KEYMAP 1
 
 / {
     /* Proxy for the trackball's input device. The XIAO peripheral declares a
@@ -17,16 +17,16 @@
         #address-cells = <1>;
         #size-cells = <0>;
 
-        cornix_tb_proxy: cornix_tb_proxy@0 {
+        crorb_proxy: crorb_proxy@0 {
             compatible = "zmk,input-split";
             reg = <0>;
         };
     };
 
     /* Input processors, overrides and mouse gestures for this listener are in
-     * cornix_tb_right_central.keymap. */
-    cornix_tb_listener: cornix_tb_listener {
+     * crorb_right.keymap. */
+    crorb_listener: crorb_listener {
         compatible = "zmk,input-listener";
-        device = <&cornix_tb_proxy>;
+        device = <&crorb_proxy>;
     };
 };
