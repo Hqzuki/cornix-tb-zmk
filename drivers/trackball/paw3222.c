@@ -27,7 +27,7 @@ LOG_MODULE_REGISTER(cornix_paw, CONFIG_ZMK_LOG_LEVEL);
 #define PAW3222_OP_SLEEP12   (BIT(4) | BIT(3))
 #define PAW3222_CFG_SLEEP3   BIT(5)
 #define PAW3222_CFG_RESET    BIT(7)
-#define PAW3222_AWAKE_STAGES 3
+#define PAW3222_AWAKE_STAGES 2 /* stage 3 felt heavy (user, 2026-12-02); suspend still uses 3 */
 /* Enter times (SLEEPn register bits 0-3, ETM): Sleep2/3 step 20.48 s,
  * value n = (n + 1) steps. Sleep2 after ~20 s, Sleep3 ~41 s later (~1 min).
  * Sample-rate bits 4-7 stay at the sensor default. */
