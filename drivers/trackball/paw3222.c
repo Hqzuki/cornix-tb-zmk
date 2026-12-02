@@ -30,9 +30,12 @@ LOG_MODULE_REGISTER(cornix_paw, CONFIG_ZMK_LOG_LEVEL);
 #define PAW3222_AWAKE_STAGES 2 /* stage 3 felt heavy (user, 2026-12-02); suspend still uses 3 */
 /* Enter times (SLEEPn register bits 0-3, ETM): Sleep2/3 step 20.48 s,
  * value n = (n + 1) steps. Sleep2 after ~20 s, Sleep3 ~41 s later (~1 min).
- * Sample-rate bits 4-7 stay at the sensor default. */
+ * Sample-rate bits 4-7: Sleep2 set below, Sleep3 stays at the default. */
 #define PAW3222_SLEEP2_ETM 0
 #define PAW3222_SLEEP3_ETM 1
+/* Sleep2 sample interval (bits 4-7): 64 ms + n * 64 ms. 0 = 64 ms, the
+ * shortest, so waking from Sleep2 is quick (the default felt slow). */
+#define PAW3222_SLEEP2_FREQ 0
 
 /* Candidate GPIOs and the detected signal-role mapping, kept in RAM only. */
 struct paw_config {
@@ -64,9 +67,12 @@ K_THREAD_STACK_DEFINE(paw_stack, 1536);
 #include "paw3222_wire.h"
 
 /* Both helpers expect write protection to be off (0x09 = 0x5a). */
-static int write_etm(const struct paw_config *c, uint8_t reg, uint8_t etm) {
+/* freq < 0 keeps the sensor's default sample interval. */
+static int write_sleep_reg(const struct paw_config *c, uint8_t reg, int freq, uint8_t etm) {
     int v = read_reg(c, reg);
-    return v < 0 ? v : write_reg(c, reg, (v & 0xf0) | (etm & 0x0f));
+    if (v < 0) { return v; }
+    uint8_t hi = freq < 0 ? (v & 0xf0) : (uint8_t)((freq & 0x0f) << 4);
+    return write_reg(c, reg, hi | (etm & 0x0f));
 }
 /* Enable the first `stages` downshift stages (0-3). */
 static int write_sleep_stages(const struct paw_config *c, int stages) {
@@ -86,8 +92,8 @@ static bool configure(const struct paw_config *c, uint16_t cpi) {
     if (cfg < 0 || write_reg(c, 0x06, cfg | 0x80) < 0) { return false; }
     k_sleep(K_MSEC(2));
     if (write_reg(c, 0x09, 0x5a) < 0) { return false; }
-    bool ok = write_etm(c, 0x0b, PAW3222_SLEEP2_ETM) >= 0 &&
-              write_etm(c, 0x0c, PAW3222_SLEEP3_ETM) >= 0 &&
+    bool ok = write_sleep_reg(c, 0x0b, PAW3222_SLEEP2_FREQ, PAW3222_SLEEP2_ETM) >= 0 &&
+              write_sleep_reg(c, 0x0c, -1, PAW3222_SLEEP3_ETM) >= 0 &&
               write_sleep_stages(c, PAW3222_AWAKE_STAGES) >= 0 &&
               write_reg(c, 0x0d, cpi / 38) >= 0 && write_reg(c, 0x0e, cpi / 38) >= 0;
     int lock = write_reg(c, 0x09, 0);
