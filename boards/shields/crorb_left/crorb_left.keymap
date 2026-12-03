@@ -43,7 +43,7 @@
     };
 };
 
-/* Held Space (WINDOW layer 7): ball strokes move the focused window, as the
+/* Held Space (WINDOW layer 8): ball strokes move the focused window, as the
  * old arrow double-taps did. Left/right snap it to that half of the screen;
  * up/down are Mac maximize/minimize, Windows move to the left/right monitor. */
 / {
@@ -115,7 +115,7 @@
     /* First match wins and replaces the base chain, so WINDOW (held Space)
      * comes first: it beats AML (6) and moves windows instead of the cursor. */
     window_layer_gesture {
-        layers = <7>;
+        layers = <8>;
         input-processors = <&zip_xy_transform
             (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
             <&zip_xy_scaler 1 2>, <&window_gesture>, <&zip_xy_scaler 0 1>;
@@ -125,14 +125,14 @@
      * here: its lock threshold and dominance filter swallowed the start of
      * a stroke; the gesture recogniser picks the direction itself. */
     desktop_layer_gesture {
-        layers = <5>;
+        layers = <6>;
         input-processors = <&zip_xy_transform
             (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
             <&zip_xy_scaler 1 2>, <&zip_mouse_gesture>, <&zip_xy_scaler 0 1>;
     };
 
     pan_scroll {
-        layers = <4>;
+        layers = <5>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>,
             <&zip_xy_scaler 1 2>, <&zip_axis_lock>, <&zip_xy_to_scroll_mapper>,
             <&scroll_inertia>, <&zip_scroll_scaler 1 12>;
@@ -141,7 +141,7 @@
     /* While FN, BLUETOOTH or NUM is held the ball does nothing: no cursor
      * motion and no AML (scaled to 0, like the GESTURE layer's pointer). */
     held_layer_still {
-        layers = <2 3 8>;
+        layers = <2 3 4>;
         input-processors = <&zip_xy_scaler 0 1>;
     };
 
@@ -157,24 +157,24 @@
 };
 
 / {
-    /* Auto-mouse gate: AML (MOUSE layer 6) starts only after 40 full counts (20 of the old halved ones) of ball
+    /* Auto-mouse gate: AML (MOUSE layer 7) starts only after 40 full counts (20 of the old halved ones) of ball
      * travel within 150 ms; micro-vibration is ignored. See drivers/keymap/aml_gate.c. */
     aml_gate: aml_gate {
         compatible = "custom,input-processor-aml-gate";
         #input-processor-cells = <0>;
         processor = <&zip_temp_layer>;
-        layer = <6>;
+        layer = <7>;
         threshold = <40>;
         window-ms = <150>;
         /* Holding FN, BLUETOOTH, PAN, GESTURE or NUM pauses AML; it returns to
          * MOUSE when released. Sending LANG1/LANG2 ends AML (a tap of the
          * PAN/LANG2 or NUM/LANG1 key does, holding it does not). WINDOW (held
          * Space) pauses it too. */
-        suspend-layers = <2 3 4 5 7 8>;
+        suspend-layers = <2 3 4 5 6 8>;
         cancel-keycodes = <LANG1 LANG2>;
-        /* Typing on FN or NUM (any key but their layer keys: &mo 2 at 44,
-         * &lt 8 LANG1 at 45) ends AML for good. */
-        type-cancel-layers = <2 8>;
+        /* Typing on FN or NUM (any key but their layer keys: &mo 3 at 44,
+         * &lt 2 LANG1 at 45) ends AML for good. */
+        type-cancel-layers = <2 3>;
         type-cancel-ignore = <44 45>;
     };
 
@@ -216,7 +216,7 @@
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
         axis = <0>;
-        layer = <4>;
+        layer = <5>;
         scale = <1>;
         scale-div = <12>;
         start = <30>;
@@ -237,11 +237,11 @@
     layer_listeners {
         compatible = "zmk,layer-listeners";
         desktop_gesture_auto_toggle {
-            layers = <5>;
+            layers = <6>;
             bindings = <&mouse_gesture_on &mouse_gesture_off>;
         };
         window_gesture_auto_toggle {
-            layers = <7>;
+            layers = <8>;
             bindings = <&mouse_gesture_on &mouse_gesture_off>;
         };
     };

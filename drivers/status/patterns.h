@@ -150,23 +150,22 @@ static inline struct status_rgb status_profile_color(uint8_t profile) {
     return profile < 5 ? colors[profile] : (struct status_rgb){7,7,7};
 }
 
-/* Layer ids follow config/crorb_layout.keymap: MAC, WIN, FN, BLUETOOTH, PAN,
- * GESTURE, MOUSE, WINDOW, NUM. Only this keymap exists (the old stock-Cornix table was
- * removed: if a build ever missed one of the CONFIG_CRORB_* role symbols it
- * silently picked the stock table, whose colours are all permuted). */
-#define STATUS_LAYER_BLUETOOTH 3
-#define STATUS_LAYER_MOUSE     6 /* auto-mouse temp layer, never shown */
+/* Layer ids follow config/crorb_layout.keymap: MAC, WIN, NUM, FN, BLUETOOTH,
+ * PAN, GESTURE, MOUSE, WINDOW. Only this keymap exists (the old stock-Cornix
+ * table was removed: if a build ever missed one of the CONFIG_CRORB_* role
+ * symbols it silently picked the stock table, whose colours are all permuted). */
+#define STATUS_LAYER_BLUETOOTH 4
+#define STATUS_LAYER_MOUSE     7 /* auto-mouse temp layer, never shown */
 static inline struct status_rgb status_layer_color(uint8_t layer) {
     static const struct status_rgb colors[] = {
         {0,0,13},   /* 0 MAC: same blue as BT slot 0 */
         {13,0,0},   /* 1 WIN: same red as BT slot 1 */
-        {0,13,0},   /* 2 FN: green */
-        {8,8,8},    /* 3 BLUETOOTH: white */
-        {13,8,0},   /* 4 PAN: yellow */
-        {13,0,13},  /* 5 GESTURE: magenta */
-        {0,13,13},    /* 6 MOUSE: cyan */
-        {0,0,0},    /* 7 WINDOW: off (shows the layer below) */
-        {13,3,0},   /* 8 NUM: orange */
+        {0,13,0},   /* 2 NUM: green (the old NUMFN colour) */
+        {13,3,0},   /* 3 FN: orange */
+        {8,8,8},    /* 4 BLUETOOTH: white */
+        {13,8,0},   /* 5 PAN: yellow */
+        {13,0,13},  /* 6 GESTURE: magenta */
+        {0,13,13},  /* 7 MOUSE: cyan */
     };
     return layer < sizeof(colors) / sizeof(colors[0]) ? colors[layer] : (struct status_rgb){0};
 }
