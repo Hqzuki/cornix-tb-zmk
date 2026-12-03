@@ -85,38 +85,6 @@
     };
 
     behaviors {
-        window_up: window_up {
-            compatible = "custom,behavior-os-key";
-            #binding-cells = <0>;
-            mac-layer = <0>;
-            win-keycode = <LG(LS(LEFT))>;
-            mac-keycode = <LG(UP)>;
-        };
-
-        window_left: window_left {
-            compatible = "custom,behavior-os-key";
-            #binding-cells = <0>;
-            mac-layer = <0>;
-            win-keycode = <LG(LEFT)>;
-            mac-keycode = <LG(LEFT)>;
-        };
-
-        window_down: window_down {
-            compatible = "custom,behavior-os-key";
-            #binding-cells = <0>;
-            mac-layer = <0>;
-            win-keycode = <LG(LS(RIGHT))>;
-            mac-keycode = <LG(DOWN)>;
-        };
-
-        window_right: window_right {
-            compatible = "custom,behavior-os-key";
-            #binding-cells = <0>;
-            mac-layer = <0>;
-            win-keycode = <LG(RIGHT)>;
-            mac-keycode = <LG(RIGHT)>;
-        };
-
         bs_delete: bs_delete {
             compatible = "zmk,behavior-tap-dance";
             #binding-cells = <0>;
@@ -132,45 +100,6 @@
             bindings = <&kp>, <&kp>;
         };
 
-        nav_up: nav_up {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <
-                &nav_hold_tap SQT UP
-                &window_up
-            >;
-        };
-
-        nav_left: nav_left {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <
-                &nav_hold_tap 0 LEFT
-                &window_left
-            >;
-        };
-
-        nav_down: nav_down {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <
-                &nav_hold_tap 0 DOWN
-                &window_down
-            >;
-        };
-
-        nav_right: nav_right {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <
-                &nav_hold_tap 0 RIGHT
-                &window_right
-            >;
-        };
 
         /* NUMFN: single tap = number; double tap = function key */
 
@@ -273,8 +202,8 @@
             bindings = <
 &kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A      &kp S         &kp D      &kp F        &kp G                                      &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
-&kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (3) LG(LS(N3))  &lt (3) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_up          &mt SEMICOLON SLASH
-&kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &kp SPACE  &lt 4 LANG2  &mo 5                                      &mo 2  &kp LANG1             &nav_left  &nav_down        &nav_right
+&kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (3) LG(LS(N3))  &lt (3) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
+&kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 7 SPACE  &lt 4 LANG2  &mo 5                                      &mo 2  &kp LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
 
             sensor-bindings =
@@ -287,8 +216,8 @@
             bindings = <
 &kp ESC         &kp Q         &kp W         &kp E      &kp R        &kp T                               &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A         &kp S         &kp D      &kp F        &kp G                               &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
-&kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 3 PSCRN  &lt (3) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_up          &mt SEMICOLON SLASH
-&kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &kp SPACE  &lt 4 LANG2  &mo 5                               &mo 2  &kp LANG1             &nav_left  &nav_down        &nav_right
+&kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 3 PSCRN  &lt (3) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
+&kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 7 SPACE  &lt 4 LANG2  &mo 5                               &mo 2  &kp LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
 
             sensor-bindings =
@@ -350,10 +279,22 @@
 &trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mod_pass  &mod_pass  &mod_pass  &mod_pass  &trans
 &trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass                      &mod_pass  &mb_pass MB1  &mb_pass MB3  &mb_pass MB2  &mod_pass  &trans
 &trans     &mod_pass  &mod_pass  &mod_pass   &mod_pass  &mod_pass  &trans     &trans     &mod_pass  &mb_pass MB4  &mod_pass  &mb_pass MB5  &trans     &mod_pass
-&trans     &trans     &trans     &precision  &trans     &trans                         &trans     &trans                &trans     &trans     &trans
+&trans     &trans     &trans     &trans      &trans     &trans                         &trans     &trans                &trans     &trans     &trans
             >;
 
             /* No sensor-bindings: the knobs fall through to MAC/WIN in AML. */
+        };
+
+        /* Held Space (&lt 7 SPACE): the ball moves windows (gestures in
+         * crorb_right.keymap); keys fall through. */
+        WINDOW {
+            display-name = "WINDOW";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans          &trans  &trans  &trans
+            >;
         };
     };
 };

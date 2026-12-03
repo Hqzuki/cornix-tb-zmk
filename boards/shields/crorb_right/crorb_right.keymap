@@ -43,6 +43,46 @@
     };
 };
 
+/* Held Space (WINDOW layer 7): ball strokes move the focused window, as the
+ * old arrow double-taps did. Left/right snap it to that half of the screen;
+ * up/down are Mac maximize/minimize, Windows move to the left/right monitor. */
+/ {
+    window_gesture: window_gesture {
+        compatible = "zmk,input-processor-mouse-gesture";
+        #input-processor-cells = <0>;
+        mac-layer = <0>;
+        win-layer = <1>;
+        stroke-size = <100>;
+        movement-threshold = <6>;
+        gesture-cooldown-ms = <250>;
+        enable-eager-mode;
+
+        window_left {
+            pattern = <GESTURE_LEFT>;
+            win-bindings = <&kp LG(LEFT)>;
+            mac-bindings = <&kp LG(LEFT)>;
+        };
+
+        window_right {
+            pattern = <GESTURE_RIGHT>;
+            win-bindings = <&kp LG(RIGHT)>;
+            mac-bindings = <&kp LG(RIGHT)>;
+        };
+
+        window_up {
+            pattern = <GESTURE_UP>;
+            win-bindings = <&kp LG(LS(LEFT))>;
+            mac-bindings = <&kp LG(UP)>;
+        };
+
+        window_down {
+            pattern = <GESTURE_DOWN>;
+            win-bindings = <&kp LG(LS(RIGHT))>;
+            mac-bindings = <&kp LG(DOWN)>;
+        };
+    };
+};
+
 &zip_axis_lock {
     /* Lock promptly after movement starts; retain 1.4x dominance filtering. */
     lock-threshold = <8>;
@@ -57,14 +97,22 @@
 
 &crorb_listener {
     /* Sensor is mounted 90 deg from the first guess: swap X/Y; X sign confirmed on hardware, Y not yet. */
-    /* &precision_scale halves the cursor while Space (&precision) is held on MOUSE.
-     * &aml_gate drives the AML temp layer (6) only after real ball travel.
+    /* &aml_gate drives the AML temp layer (6) only after real ball travel.
      * No time-out and no key position ends it (&zip_temp_layer has no
      * excluded-positions, so it never listens to keys); &aml_gate ends it on
      * LANG1/LANG2. */
     input-processors = <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-        <&precision_scale>, <&aml_gate>;
+        <&aml_gate>;
+
+    /* First match wins and replaces the base chain, so WINDOW (held Space)
+     * comes first: it beats AML (6) and moves windows instead of the cursor. */
+    window_layer_gesture {
+        layers = <7>;
+        input-processors = <&zip_xy_transform
+            (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
+            <&window_gesture>, <&zip_xy_scaler 0 1>;
+    };
 
     /* Layer 5 uses desktop gestures, with no pointer output. No axis lock
      * here: its lock threshold and dominance filter swallowed the start of
@@ -103,28 +151,16 @@
         window-ms = <150>;
         /* Holding NUMFN, BLUETOOTH, PAN or GESTURE pauses AML; it returns to
          * MOUSE when released. Sending LANG1/LANG2 ends AML (a tap of the
-         * PAN/LANG2 key does, holding it for PAN does not). */
-        suspend-layers = <2 3 4 5>;
+         * PAN/LANG2 key does, holding it for PAN does not). WINDOW (held
+         * Space) pauses it too. */
+        suspend-layers = <2 3 4 5 7>;
         cancel-keycodes = <LANG1 LANG2>;
         /* Typing on NUMFN (any key but its &mo 2 at 44) ends AML for good. */
         type-cancel-layers = <2>;
         type-cancel-ignore = <44>;
     };
 
-    /* Hold-to-slow pointer (Space on the MOUSE layer), see drivers/keymap/precision.c. */
-    precision_scale: precision_scale {
-        compatible = "custom,input-processor-precision";
-        #input-processor-cells = <0>;
-    };
-
     behaviors {
-        precision: precision {
-            compatible = "custom,behavior-precision";
-            #binding-cells = <0>;
-            /* With Cmd/Ctrl/Alt held, Space is just Space (Spotlight, IME). */
-            pass-mods = <(MOD_LGUI | MOD_RGUI | MOD_LCTL | MOD_RCTL | MOD_LALT | MOD_RALT)>;
-        };
-
         /* MOUSE-layer character keys: nothing alone, the key below while
          * Cmd/Ctrl/Alt (either side) is held, so shortcuts work in AML;
          * with Shift alone the key is typed and AML ends. */
@@ -184,6 +220,10 @@
         compatible = "zmk,layer-listeners";
         desktop_gesture_auto_toggle {
             layers = <5>;
+            bindings = <&mouse_gesture_on &mouse_gesture_off>;
+        };
+        window_gesture_auto_toggle {
+            layers = <7>;
             bindings = <&mouse_gesture_on &mouse_gesture_off>;
         };
     };
