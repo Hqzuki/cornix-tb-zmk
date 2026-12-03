@@ -6,7 +6,7 @@ Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます�
 | ---: | --- | --- |
 | 0 | MAC | macOS／iOS／iPadOS用の基本配列。OS自動判定で有効になる |
 | 1 | WIN | Windows／Linux系および判定前の基本配列 |
-| 2 | NUMFN | 数字・Fキー、記号、括弧入力 |
+| 2 | NUMFN | 左手に数字・記号・括弧入力、右手にF1〜F12 |
 | 3 | BLUETOOTH | Bluetooth接続先の選択と削除 |
 | 4 | PAN | トラックボールでスクロール |
 | 5 | GESTURE | トラックボールの方向ジェスチャーでウィンドウ／デスクトップ操作 |

@@ -101,91 +101,6 @@
         };
 
 
-        /* NUMFN: single tap = number; double tap = function key */
-
-        numfn_1: numfn_1 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N1>, <&kp F1>;
-        };
-
-        numfn_2: numfn_2 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N2>, <&kp F2>;
-        };
-
-        numfn_3: numfn_3 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N3>, <&kp F3>;
-        };
-
-        numfn_4: numfn_4 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N4>, <&kp F4>;
-        };
-
-        numfn_5: numfn_5 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N5>, <&kp F5>;
-        };
-
-        numfn_6: numfn_6 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N6>, <&kp F6>;
-        };
-
-        numfn_7: numfn_7 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N7>, <&kp F7>;
-        };
-
-        numfn_8: numfn_8 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N8>, <&kp F8>;
-        };
-
-        numfn_9: numfn_9 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N9>, <&kp F9>;
-        };
-
-        numfn_0: numfn_0 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&kp N0>, <&kp F10>;
-        };
-
-        numfn_11: numfn_11 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&none>, <&kp F11>;
-        };
-
-        numfn_12: numfn_12 {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&none>, <&kp F12>;
-        };
 
         enc_off: enc_off {
             compatible = "zmk,behavior-sensor-rotate";
@@ -225,13 +140,14 @@
                 <&inc_dec_kp (LC(EQUAL)) LC(MINUS)>;
         };
 
+        /* NUMFN: numbers on the left hand, F1-F12 on the right hand. */
         NUMFN {
             display-name = "NUMFN";
             bindings = <
-&numfn_1  &numfn_2   &numfn_3   &pair_square  &pair_paren     &kp BACKSLASH                &none  &none  &none  &none  &none  &bs_delete
-&numfn_4  &numfn_5   &numfn_6   &kp TILDE     &kp UNDERSCORE  &pair_brace                  &none  &none  &none  &none  &none  &none
-&numfn_7  &numfn_8   &numfn_9   &kp GRAVE     &kp COMMA       &kp PERIOD     &none  &none  &none  &none  &none  &none  &none  &none
-&numfn_0  &numfn_11  &numfn_12  &none         &none           &none                        &none  &none         &none  &none  &none
+&kp N1  &kp N2  &kp N3  &pair_square  &pair_paren     &kp BACKSLASH                &none  &kp F1  &kp F2   &kp F3   &kp F4   &bs_delete
+&kp N4  &kp N5  &kp N6  &kp TILDE     &kp UNDERSCORE  &pair_brace                  &none  &kp F5  &kp F6   &kp F7   &kp F8   &none
+&kp N7  &kp N8  &kp N9  &kp GRAVE     &kp COMMA       &kp PERIOD     &none  &none  &none  &kp F9  &kp F10  &kp F11  &kp F12  &none
+&kp N0  &none   &none   &none         &none           &none                        &none  &none            &none    &none    &none
             >;
 
             sensor-bindings = <&enc_off &enc_off>;
