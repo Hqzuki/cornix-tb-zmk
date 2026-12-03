@@ -56,8 +56,9 @@ jobs:
               if any '^(Kconfig|CMakeLists\.txt|zephyr/|dts/|drivers/status/|config/west\.yml|build\.yaml|\.github/workflows/)'; then
                 add Crorb_right Crorb_left Crorb_tb
               fi
-              any '^(config/|boards/jzf/|boards/shields/(crorb_right|cornix_indicator)/|drivers/keymap/|patches/zmk/[^/]*hog)' && add Crorb_right
-              any '^(boards/jzf/|boards/shields/(crorb_left|cornix_indicator)/)' && add Crorb_left
+              # Left = central (keymap, pointer pipeline, host link), right = peripheral.
+              any '^(config/|boards/jzf/|boards/shields/(crorb_left|cornix_indicator)/|drivers/keymap/|patches/zmk/[^/]*hog)' && add Crorb_left
+              any '^(boards/jzf/|boards/shields/(crorb_right|cornix_indicator)/)' && add Crorb_right
               any '^(boards/shields/crorb_tb/|drivers/trackball/|boards/jzf/cornix/(cornix-stock-layouts\.dtsi|cornix_sensors\.dtsi)|patches/zmk/[^/]*split-input)' && add Crorb_tb
               ;;
           esac

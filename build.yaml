@@ -1,15 +1,15 @@
-# Crorb: the Cornix RIGHT half is the split central (host link, keymap,
-# Studio, pointer pipeline); the Cornix LEFT half and the XIAO trackball are
+# Crorb: the Cornix LEFT half is the split central (host link, keymap,
+# Studio, pointer pipeline); the Cornix RIGHT half and the XIAO trackball are
 # its two peripherals. Flash settings_reset images first, then the normal ones.
 ---
 include:
   - board: cornix_right
     shield: cornix_indicator crorb_right
-    snippet: studio-rpc-usb-uart
     artifact-name: Crorb_right
 
   - board: cornix_left
     shield: cornix_indicator crorb_left
+    snippet: studio-rpc-usb-uart
     artifact-name: Crorb_left
 
   - board: xiao_ble/nrf52840/zmk

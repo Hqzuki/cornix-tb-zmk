@@ -25,10 +25,12 @@
 #include "backend.h"
 LOG_MODULE_REGISTER(cornix_led, CONFIG_ZMK_LOG_LEVEL);
 /* Roles (see Kconfig):
- *  - right half = split central: outer LED = host profile, inner = its own
- *    battery/charging plus a blue peer-link blink while a peripheral (left half
- *    or XIAO) is connecting/connected. It pushes layer/profile to the peripherals.
- *  - left half = peripheral: outer LED = layer colour (synced from the right).
+ *  - left half = split central: outer LED = layer colour, inner = its own
+ *    battery/charging plus a blue peer-link blink while a peripheral (right
+ *    half or XIAO) is connecting/connected. It pushes layer/profile to the
+ *    peripherals.
+ *  - right half = peripheral: outer LED = host profile (synced from the left),
+ *    inner = its own battery/charging plus the peer-link blink.
  *  - XIAO trackball = peripheral: only its onboard RGB LED (inner) = local
  *    battery/charging; the peer-link blink is hidden and the outer LED is unused. */
 static struct status_state state = {

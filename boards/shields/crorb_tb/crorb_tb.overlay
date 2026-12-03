@@ -39,7 +39,7 @@
         deadzone = <0>;
     };
 
-    /* Forward the sensor's raw input events to the central (Cornix right).
+    /* Forward the sensor's raw input events to the central (Cornix left).
      * reg must match the proxy node on the central. All processing (XY swap,
      * AML, gestures, scroll...) happens on the central. */
     split_inputs {

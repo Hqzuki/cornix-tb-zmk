@@ -1,6 +1,6 @@
 # トラックボールの挙動
 
-PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinput splitでCornix右手（Central）へ転送します。入力処理（XY入替・AML・PAN・ジェスチャー）は右手側で行います。センサー処理の実装は`drivers/trackball/`です。
+PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinput splitでCornix左手（Central）へ転送します。入力処理（XY入替・AML・PAN・ジェスチャー）は左手側で行います。センサー処理の実装は`drivers/trackball/`です。
 
 ## 起動時のセンサー検出
 
@@ -17,7 +17,7 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 | 読み取り周期 | 15 ms | センサーの移動量を定期的に読み取る |
 | 出力分周 | 1/2 | センサーの移動量を半分にして送る（デッドゾーンなし） |
 
-入力処理の向き補正・スケーリングは、センサーの取り付け方向に合わせて右Centralシールドのkeymapで設定しています。現状は基本カーソル動作でX/Y反転と2/3スケーリングを適用します。
+入力処理の向き補正・スケーリングは、センサーの取り付け方向に合わせて左Centralシールドのkeymap（`crorb_left.keymap`）で設定しています。現状は基本カーソル動作でX/Y反転と2/3スケーリングを適用します。
 
 ## PANとGESTURE
 
@@ -25,7 +25,7 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 - **GESTURE（レイヤー5）**：軸ロック後のボール方向をジェスチャーとして解釈し、カーソル移動は出しません。設定はストローク100、移動閾値6、クールダウン250 ms、eager mode有効です。
 - 左右ジェスチャーは仮想デスクトップ移動、上下ジェスチャーはOSのウィンドウ概要操作を送ります。Windows系はWin+Tab、Mac系はControl+↑／↓です。左右はWindows系がWin+Control+←／→、Mac系がControl+←／→です。
 - **WINDOW（レイヤー7、Space長押し）**：GESTUREと同じ設定の別ジェスチャーで、左右はウィンドウを左／右に寄せる（Win／Mac共通でWin(Cmd)+←／→）、上下はMacがCmd+↑／↓、WindowsがWin+Shift+←／→（隣のモニターへ）です。AML中でもこちらが優先されます。
-- OS別のキー列は`boards/shields/crorb_right/crorb_right.keymap`で定義されています。
+- OS別のキー列は`boards/shields/crorb_left/crorb_left.keymap`で定義されています。
 
 ## 自動マウスレイヤー（AML）
 

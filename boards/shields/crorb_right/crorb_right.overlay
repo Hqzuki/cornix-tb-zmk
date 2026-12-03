@@ -1,32 +1,3 @@
-/* SPDX-License-Identifier: MIT
- * Cornix RIGHT half as the split central. Matrix, encoder, physical layout and
- * the led_sync behavior come from the board (cornix_right.dts); the WS2812
- * strip from the cornix_indicator shield. This overlay only adds the pointer
- * pipeline for the XIAO trackball peripheral.
- */
-
-/* Tells the board-level cornix.keymap (which ZMK picks for cornix_right) to pull
- * in this shield's real keymap instead of its all-&none placeholder. */
-#define CRORB_RIGHT_KEYMAP 1
-
-/ {
-    /* Proxy for the trackball's input device. The XIAO peripheral declares a
-     * zmk,input-split node with the same reg; events it forwards over BLE are
-     * re-injected here and then processed by the listener below. */
-    split_inputs {
-        #address-cells = <1>;
-        #size-cells = <0>;
-
-        crorb_proxy: crorb_proxy@0 {
-            compatible = "zmk,input-split";
-            reg = <0>;
-        };
-    };
-
-    /* Input processors, overrides and mouse gestures for this listener are in
-     * crorb_right.keymap. */
-    crorb_listener: crorb_listener {
-        compatible = "zmk,input-listener";
-        device = <&crorb_proxy>;
-    };
-};
+/* SPDX-License-Identifier: MIT */
+/* Cornix right half as a split peripheral: the physical matrix and encoder stay
+ * the stock board definition. */

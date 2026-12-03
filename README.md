@@ -1,6 +1,6 @@
 # Crorb
 
-Cornix右手をCentral、Cornix左手とXIAO BLE（PAW3222トラックボール）をPeripheralにするZMKファームウェアです。ボールの動きはZMKのinput splitで右手へ転送され、ZMK StudioとKeymap Editorからキー配列を編集できます。
+Cornix左手をCentral、Cornix右手とXIAO BLE（PAW3222トラックボール）をPeripheralにするZMKファームウェアです。ボールの動きはZMKのinput splitで左手へ転送され、ZMK StudioとKeymap Editorからキー配列を編集できます。
 
 ## 主な機能
 
@@ -19,8 +19,8 @@ Cornix右手をCentral、Cornix左手とXIAO BLE（PAW3222トラックボール�
 
 GitHub Actionsの成功した[ビルド](https://github.com/Hqzuki/crorb/actions)から`firmware`成果物を取得します。
 
-- `Crorb_right`：Cornix右手（Central、ホストには「Crorb」と表示）
-- `Crorb_left`：Cornix左手（Peripheral）
+- `Crorb_left`：Cornix左手（Central、ホストには「Crorb」と表示）
+- `Crorb_right`：Cornix右手（Peripheral）
 - `Crorb_tb`：XIAOトラックボール（Peripheral）
 - `*_reset`：settings_reset用。先にresetを書き込んでから通常のUF2を書き込みます
 
@@ -28,4 +28,4 @@ GitHub Actionsの成功した[ビルド](https://github.com/Hqzuki/crorb/actions
 
 ## 開発
 
-キーマップは`config/crorb_layout.keymap`、Keymap Editorの定義は`config/crorb_layout.json`です。PAW3222ドライバーは`drivers/trackball/`、右Central・左Peripheral・XIAOの設定は`boards/shields/crorb_*`にあります。
+キーマップは`config/crorb_layout.keymap`、Keymap Editorの定義は`config/crorb_layout.json`です。PAW3222ドライバーは`drivers/trackball/`、左Central・右Peripheral・XIAOの設定は`boards/shields/crorb_*`にあります。

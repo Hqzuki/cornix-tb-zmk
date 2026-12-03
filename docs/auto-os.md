@@ -1,6 +1,6 @@
 # Bluetoothの自動OS判定
 
-CrorbのCornix右手（Central）がPCとのBluetooth接続を担当し、接続先のOSを判定します。
+CrorbのCornix左手（Central）がPCとのBluetooth接続を担当し、接続先のOSを判定します。
 全接続先で自動判定のみを使い、WIN／MACの手動選択・保存・復元はありません。
 OSの判定結果は現在の接続中のRAMだけに保持し、切断すると破棄します。
 Bluetoothのペアリング情報とStudioのキーマップ保存は通常どおり残ります。
@@ -10,7 +10,7 @@ Bluetoothのペアリング情報とStudioのキーマップ保存は通常ど�
 1. 起動・再接続時はWINです。古い`default_layer/settings`は読み込みません。
 2. PCが読むHID Report Map、HID Information、PnP ID、GAP Appearanceを観察します。通信内容を変更したり、読み取りを拒否したりはしません。加えて、読み取りの判定が落ち着き、Report Map＋HID InformationがありAppearanceがない、iPad／Androidで重なるパターンの場合だけ、接続約2秒後以降に公開GATTサービス一覧のApple ANCS／AMSを確認します。従来のMacパターン、Appearanceを読むWindowsパターン、読み取りがない接続には問い合わせません。通知・メディアの内容は読まず、購読もしません。見つかればAppleを優先します。見つからない場合は約4秒間隔で最大3回まで確認し、停止します。
 3. 新しい判定材料が来なくなってから1秒待って適用します。接続中は観察を続け、後から新しい材料が来れば再判定します。その待ち時間中は直前の判定を維持します。電池残量のポーリングや同じ情報の再読では再判定しません。
-4. 選択中のBluetooth接続の判定を反映します。接続先を変えると、同時接続中の各端末の判定に追従します。左手との通信はOS判定の対象にしません。
+4. 選択中のBluetooth接続の判定を反映します。接続先を変えると、同時接続中の各端末の判定に追従します。右手・XIAOとの通信はOS判定の対象にしません。
 
 | 観察した読み取り | 使用する基本レイヤー |
 | --- | --- |
@@ -47,7 +47,7 @@ MACにならない場合は、PC側の登録削除と該当接続先のペアリ
 `drivers/keymap/auto_os.c`で、固定済みのZMK／Zephyrが提供するGATT読み取りコールバックを使います。
 外部モジュール追加、ZMK forkへの変更、独自Studio RPCは不要です。
 `CONFIG_CRORB_AUTO_OS_SETTLE_MS`（既定1000ms）で情報収集後の待ち時間を調整できます。
-settings_reset画像と左Peripheralには判定処理を組み込みません。
+settings_reset画像と右Peripheral・XIAOには判定処理を組み込みません。
 
 判定方式は[cormoran/zmk-feature-os-detection](https://github.com/cormoran/zmk-feature-os-detection)のBLE実装を参考にしています。
 分類ルールの根拠と限界は同プロジェクトの[実機記録](https://github.com/cormoran/zmk-feature-os-detection/blob/main/docs/fingerprints.md)にあります。

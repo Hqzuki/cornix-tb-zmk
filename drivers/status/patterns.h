@@ -17,9 +17,9 @@ struct status_state {
     bool battery_valid;
     int64_t profile_since, low_since, full_since, charge_since;
     bool powered, full_shown;
-    /* Roles: the Cornix right (central) shows the host profile on its outer
-     * LED and only its own battery/charging inside (hide_peer). The stock
-     * left shows the central's active layer on its outer LED (layer_outer). */
+    /* Per half, whatever the split role: the Cornix left shows the active
+     * layer on its outer LED (layer_outer), the right the host profile. The
+     * XIAO hides the peer-link blink (hide_peer). */
     bool hide_peer, layer_outer, layer_valid;
     /* XIAO: its tiny RGB dies do not blend at 13/255, so the BLUETOOTH-layer
      * battery colour is shown at 100/255 there. */
@@ -33,8 +33,7 @@ struct status_state {
     int32_t phase_offset;
 };
 
-/* Single source of defaults for firmware. ROLE: central = Cornix
- * right (host profile outside), peripheral = stock left (layer outside). */
+/* Single source of defaults for firmware (roles: see struct status_state). */
 #define STATUS_STATE_DEFAULTS .low_since = -1, .full_since = -1
 #define STATUS_STATE_INIT {STATUS_STATE_DEFAULTS}
 #define STATUS_STATE_INIT_ROLE(central) \
@@ -67,8 +66,8 @@ static inline void status_layer(struct status_state *s, bool valid, uint8_t laye
     s->layer = layer;
 }
 
-/* Right-to-left sync payload: param2 bit0 host connected, bit1 host open,
- * bit2 layer present, bit3 right active, bits 8-15 layer id. */
+/* Central-to-peripheral sync payload: param2 bit0 host connected, bit1 host
+ * open, bit2 layer present, bit3 central active, bits 8-15 layer id. */
 #define STATUS_SYNC_LAYER  4u
 #define STATUS_SYNC_ACTIVE 8u
 #define STATUS_SYNC_MASK   0xff0fu

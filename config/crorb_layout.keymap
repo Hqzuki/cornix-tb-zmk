@@ -1,4 +1,4 @@
-/* Crorb Keymap Editor map; built by the Cornix right half (split central). */
+/* Crorb Keymap Editor map; built by the Cornix left half (split central). */
 
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200
 
@@ -286,7 +286,7 @@
         };
 
         /* Held Space (&lt 7 SPACE): the ball moves windows (gestures in
-         * crorb_right.keymap); keys fall through. */
+         * crorb_left.keymap); keys fall through. */
         WINDOW {
             display-name = "WINDOW";
             bindings = <

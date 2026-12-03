@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: MIT
  * ZMK selects this board-level keymap for the Cornix boards (it wins over the
- * shield keymap). The right-half central build defines
- * CRORB_RIGHT_KEYMAP in its shield overlay, so it gets the real TB
+ * shield keymap). The left-half central build defines
+ * CRORB_CENTRAL_KEYMAP in its shield overlay, so it gets the real
  * keymap; peripheral builds keep the inert placeholder below.
  */
-#ifdef CRORB_RIGHT_KEYMAP
-#include "../../shields/crorb_right/crorb_right.keymap"
+#ifdef CRORB_CENTRAL_KEYMAP
+#include "../../shields/crorb_left/crorb_left.keymap"
 #else
 #include <behaviors.dtsi>
 / {

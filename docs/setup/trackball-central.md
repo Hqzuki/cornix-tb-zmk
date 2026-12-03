@@ -1,10 +1,10 @@
 # Crorb
 
-Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボール）をPeripheralにするTB専用リポジトリです。キーマップは`config/crorb_layout.keymap`、Keymap Editorの定義は`config/crorb_layout.json`です。
+Cornix左手をCentral、Cornix右手とXIAO BLE nRF52840（トラックボール）をPeripheralにするTB専用リポジトリです。キーマップは`config/crorb_layout.keymap`、Keymap Editorの定義は`config/crorb_layout.json`です。
 
 ## 配線
 
-右Centralの設定は`boards/shields/crorb_right/`、左Peripheralは`boards/shields/crorb_left/`、XIAOは`boards/shields/crorb_tb/`、PAW3222ドライバーは`drivers/trackball/`にあります。
+左Centralの設定は`boards/shields/crorb_left/`、右Peripheralは`boards/shields/crorb_right/`、XIAOは`boards/shields/crorb_tb/`、PAW3222ドライバーは`drivers/trackball/`にあります。
 
 | PAW3222信号 | XIAOピン |
 | --- | --- |
@@ -22,7 +22,7 @@ Cornix右手をCentral、Cornix左手とXIAO BLE nRF52840（トラックボー�
 - レイヤー5（GESTURE）でボールを動かすとウィンドウ／デスクトップ操作ジェスチャーを送ります。ESDFカーソル移動は使いません。
 - 自動マウスレイヤー（レイヤー6）は、LANG1またはLANG2を押すと解除します。
 - BLUETOOTHレイヤー（3）ではCornix内側LEDに左右それぞれの電池残量を表示します。緑＝51〜100%、黄＝21〜50%、赤＝0〜20%。XIAO内蔵LEDはUSB給電・充電表示に使います。
-- XIAOは、約5分でDeep Sleepに入ります。Deep Sleep中はボールのMOTION信号で起床し、右手へ再接続します。キー入力では起床しません。
+- XIAOは、約5分でDeep Sleepに入ります。Deep Sleep中はボールのMOTION信号で起床し、左手へ再接続します。キー入力では起床しません。
 
 ## 確認範囲
 

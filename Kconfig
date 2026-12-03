@@ -6,7 +6,7 @@ config CRORB_LED_STATUS
 
 config CRORB_KEYMAP
     bool "Cornix keymap support"
-    default y if CRORB_RIGHT && ZMK_BLE
+    default y if CRORB_LEFT && ZMK_BLE
 
 config CRORB_PAW3222
     bool "PAW3222 three-wire GPIO driver"
@@ -20,15 +20,17 @@ config CRORB_PAW3222_PROBE_ATTEMPTS
     default 5
 
 # Role symbols. Exactly one of these is set per normal image; the settings_reset
-# images set none of them. Topology: the Cornix RIGHT half is the split central
-# (host BLE/USB, keymap, Studio, pointer pipeline); the Cornix LEFT half and the
-# XIAO trackball are its two peripherals.
+# images set none of them. Topology (since 2026-12-03): the Cornix LEFT half is
+# the split central (host BLE/USB, keymap, Studio, pointer pipeline) because
+# only it runs REG1 on DC/DC; the Cornix RIGHT half and the XIAO trackball are
+# its two peripherals. LED roles stay per half: left outer = layer, right
+# outer = host profile.
 config CRORB_RIGHT
-    bool "Cornix right half as split central (keymap, host link, pointer pipeline)"
-    default y if SHIELD_CRORB_RIGHT
+    bool "Cornix right half as a peripheral of the left central (outer LED = host profile)"
+    default y if SHIELD_CRORB_RIGHT && BOARD_CORNIX_RIGHT
 
 config CRORB_LEFT
-    bool "Cornix left half as a peripheral of the right central (outer LED = layer)"
+    bool "Cornix left half as split central (keymap, host link, pointer pipeline; outer LED = layer)"
     default y if SHIELD_CRORB_LEFT && BOARD_CORNIX_LEFT
 
 config CRORB_TB
