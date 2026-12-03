@@ -25,7 +25,7 @@ Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます�
 - GESTURE（ID 7）はボールの方向をショートカットに変換します。カーソル移動は送りません。
 - WINDOW（ID 5）はSpace長押し（`&lt 5 SPACE`）で有効になります。キーはすべて下のレイヤーのまま、ボールだけがウィンドウ移動になります（AML中も同じ）。
 - 矢印キーは普通の矢印です（↑の長押しは`'`）。
-- MAC／WIN以外のレイヤーのセンサー回転入力は`&enc_off`です（MOUSEも含む）。
+- MAC／WIN以外のレイヤーのセンサー回転入力は`&enc_off`です。MOUSEだけは割当なし（空欄）で、ノブはMAC／WINの動作になります。
 - NUMのカッコキー（`()` `[]` `{}`）で入れた直後にBackSpaceを押すと、カッコを両方消します（BackSpaceの後にDeleteを送る。`drivers/keymap/pair_bs.c`）。カッコの中に何か打つ、別のキーを押す、ボールでAMLに入る（クリックする）と、BackSpaceは普通の1文字削除に戻ります。
 
 Keymap Editorでレイヤーの順番を変えるとLED色・OS判定の参照番号も関係します。特にMAC=0、WIN=1、NUM=2、FN=3、BLUETOOTH=4、WINDOW=5、PAN=6、GESTURE=7、MOUSE=8は、関連コードと一緒に確認してください。

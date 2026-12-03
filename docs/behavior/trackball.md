@@ -32,7 +32,7 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 - **開始**：150 ms以内に40カウント（分周前。従来の20カウントと同じ距離）以上ボールが動くとMOUSE（レイヤー8）に入ります。時間では解除しません。
 - **解除**：LANG1／LANG2を送ったとき（タップ）。LANG2キーの長押し（PAN）やLANG1キーの長押し（NUM）では解除しません。Shiftだけ押して文字キーを打ったとき、FN／NUMで何か打ったときも解除します。
 - **他のレイヤー**：FN／NUM／BLUETOOTH／PAN／GESTURE／WINDOW（Space長押し）を押している間はAMLを一時停止し、離すとMOUSEに戻ります。
-- **MOUSEレイヤーのキー**：文字キーは単独では何も出ず、Cmd／Ctrl／Altを押している間だけ下のキーを送ります。Spaceは普通のSpaceで、長押しするとWINDOWになります。Windowsでは Win＋マウスボタン位置のキーで元のキー（Win+Lなど）を送ります。修飾キー・矢印・レイヤーキーはそのまま使えます。ノブはAML中は無効（`&enc_off`）です。
+- **MOUSEレイヤーのキー**：文字キーは単独では何も出ず、Cmd／Ctrl／Altを押している間だけ下のキーを送ります。Spaceは普通のSpaceで、長押しするとWINDOWになります。Windowsでは Win＋マウスボタン位置のキーで元のキー（Win+Lなど）を送ります。修飾キー・矢印・レイヤーキーはそのまま使えます。ノブはAML中もMAC／WINと同じ動作です（MOUSEにはノブの割当を置かない。Keymap Editorでは空欄に見える）。
 - 実装：`drivers/keymap/aml_gate.c`、`mod_pass.c`、`mb_pass.c`
 
 ## 自動低電力ダウンシフト

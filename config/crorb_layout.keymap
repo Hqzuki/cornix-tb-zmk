@@ -218,7 +218,8 @@
 &trans     &trans     &trans     &trans      &trans     &trans                         &trans     &trans                &trans     &trans     &trans
             >;
 
-            sensor-bindings = <&enc_off &enc_off>;
+            /* No sensor-bindings (blank in the Keymap Editor): the knobs fall
+             * through to MAC/WIN in AML. &trans cannot be used for knobs. */
         };
     };
 };
