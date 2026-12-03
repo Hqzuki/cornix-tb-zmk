@@ -10,6 +10,7 @@
 /* Lets &bootloader enter the UF2 bootloader instead of a plain reboot. */
 #include <common/nordic/nrf52840_uf2_boot_mode.dtsi>
 #include <dt-bindings/led/led.h>
+#include <zephyr/dt-bindings/regulator/nrf5x.h>
 #include "cornix-pinctrl.dtsi"
 #if defined(CORNIX_STOCK_RIGHT)
 #include "cornix-stock-layouts.dtsi"
@@ -75,9 +76,11 @@
         compatible = "zmk,soft-off-wakeup-sources";
         wakeup-sources = <&kscan0>;
     };
+};
 
-    chosen {
-        zmk,bttery = &vbatt;
-    };
-
+/* nRF52840 DC/DC for REG1 instead of the LDO: same RF, less current for the
+ * radio and CPU (the XIAO board does the same). zmk,battery is set in
+ * nrf_e73.dtsi. */
+&reg1 {
+    regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
 };

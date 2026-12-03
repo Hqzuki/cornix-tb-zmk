@@ -1,6 +1,6 @@
 # レイヤーの挙動
 
-Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます。現在は7レイヤーです。
+Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます。現在は8レイヤーです。
 
 | ID | 名前 | 用途 |
 | ---: | --- | --- |
@@ -11,6 +11,7 @@ Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます�
 | 4 | PAN | トラックボールでスクロール |
 | 5 | GESTURE | トラックボールの方向ジェスチャーでウィンドウ／デスクトップ操作 |
 | 6 | MOUSE | カーソル移動とマウスボタン。自動マウスレイヤー（AML）からも使われる |
+| 7 | WINDOW | Spaceの長押し中、ボールの上下左右でウィンドウ移動 |
 
 ## 基本配列と自動OS判定
 
@@ -21,6 +22,8 @@ Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます�
 - NUMFN、BLUETOOTH、PANなどはキー操作で一時的に有効にするレイヤーです。対応キーの割当はKeymap Editorで確認・変更できます。
 - MOUSEはトラックボールの動きで一時的に有効になります。動作中に通常キーの大半を押しても維持し、LANG1またはLANG2で解除します。
 - GESTURE（ID 5）はボールの方向をショートカットに変換します。カーソル移動は送りません。
+- WINDOW（ID 7）はSpace長押し（`&lt 7 SPACE`）で有効になります。キーはすべて下のレイヤーのまま、ボールだけがウィンドウ移動になります（AML中も同じ）。
+- 矢印キーは普通の矢印です（↑の長押しは`'`）。
 - 各レイヤーのセンサー回転入力は`&enc_off`です。
 
-Keymap Editorでレイヤーの順番を変えるとLED色・OS判定の参照番号も関係します。特にMAC=0、WIN=1、BLUETOOTH=3、PAN=4、GESTURE=5、MOUSE=6は、関連コードと一緒に確認してください。
+Keymap Editorでレイヤーの順番を変えるとLED色・OS判定の参照番号も関係します。特にMAC=0、WIN=1、BLUETOOTH=3、PAN=4、GESTURE=5、MOUSE=6、WINDOW=7は、関連コードと一緒に確認してください。

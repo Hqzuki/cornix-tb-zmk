@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include <errno.h>
+#include <string.h>
 #include <zephyr/kernel.h>
 #include <zephyr/init.h>
 #include <zephyr/bluetooth/conn.h>
@@ -125,9 +126,21 @@ static void sample_while_idle_charging(bool powered, int64_t now) {
 static void render(struct k_work *work);
 K_WORK_DELAYABLE_DEFINE(render_work, render);
 static void wake_render(void) { k_work_reschedule(&render_work, K_NO_WAIT); }
-/* Keep status rendering at 30 Hz until Deep Sleep. There is no separate
- * idle LED mode; the five-minute sleep timeout ends the active display. */
+/* Animations (blinks, breathing) render at 30 Hz. A steady frame waits until
+ * the pattern would change on its own, at most RENDER_SLOW_MS, so the CPU is
+ * not woken 30 times a second for nothing. Layer, profile, battery, peer and
+ * activity changes still render at once (events call wake_render()); only
+ * polled inputs (USB power, host link) can take up to RENDER_SLOW_MS. */
 #define RENDER_FAST_MS  33
+#define RENDER_SLOW_MS  1000
+static int32_t next_render_ms(const struct status_state *s, struct status_frame frame,
+                              int64_t now) {
+    for (int32_t t = RENDER_FAST_MS; t < RENDER_SLOW_MS; t += RENDER_FAST_MS) {
+        struct status_frame later = status_render(s, now + t);
+        if (memcmp(&later, &frame, sizeof(frame))) { return t; }
+    }
+    return RENDER_SLOW_MS;
+}
 static void render(struct k_work *work) {
     ARG_UNUSED(work);
     int64_t now = k_uptime_get();
@@ -188,8 +201,17 @@ static void render(struct k_work *work) {
     frame.outer = (struct status_rgb){0};
 #endif
     if (ready) { status_backend_write(frame, now); }
+    int32_t delay = next_render_ms(&snapshot, frame, now);
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    /* Also wake for the next sync retry/burst/refresh. */
+    if (snapshot.peer_connected && snapshot.profile_valid) {
+        for (size_t i = 0; i < ARRAY_SIZE(next_sync); i++) {
+            delay = MIN(delay, (int32_t)CLAMP(next_sync[i] - now, RENDER_FAST_MS, RENDER_SLOW_MS));
+        }
+    }
+#endif
     /* Keep an immediate update queued by an event during this render. */
-    k_work_schedule(&render_work, K_MSEC(RENDER_FAST_MS));
+    k_work_schedule(&render_work, K_MSEC(delay));
 }
 static int status_event(const zmk_event_t *eh) {
     int64_t now = k_uptime_get();

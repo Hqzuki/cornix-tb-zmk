@@ -24,15 +24,16 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 - **PAN（レイヤー4）**：X方向を横スクロールへ変換します。軸ロックで動き始めの方向を早めに固定し、スクロール量は`zip_scroll_scaler 1 12`です。弾くと慣性スクロールが続きます（`zmk-input-processor-scroll-inertia`）。
 - **GESTURE（レイヤー5）**：軸ロック後のボール方向をジェスチャーとして解釈し、カーソル移動は出しません。設定はストローク100、移動閾値6、クールダウン250 ms、eager mode有効です。
 - 左右ジェスチャーは仮想デスクトップ移動、上下ジェスチャーはOSのウィンドウ概要操作を送ります。Windows系はWin+Tab、Mac系はControl+↑／↓です。左右はWindows系がWin+Control+←／→、Mac系がControl+←／→です。
+- **WINDOW（レイヤー7、Space長押し）**：GESTUREと同じ設定の別ジェスチャーで、左右はウィンドウを左／右に寄せる（Win／Mac共通でWin(Cmd)+←／→）、上下はMacがCmd+↑／↓、WindowsがWin+Shift+←／→（隣のモニターへ）です。AML中でもこちらが優先されます。
 - OS別のキー列は`boards/shields/crorb_right/crorb_right.keymap`で定義されています。
 
 ## 自動マウスレイヤー（AML）
 
 - **開始**：150 ms以内に20カウント以上ボールが動くとMOUSE（レイヤー6）に入ります。時間では解除しません。
 - **解除**：LANG1／LANG2を送ったとき（タップ）。LANG2キーの長押し（PAN）では解除しません。Shiftだけ押して文字キーを打ったとき、NUMFNで何か打ったときも解除します。
-- **他のレイヤー**：NUMFN／BLUETOOTH／PAN／GESTUREを押している間はAMLを一時停止し、離すとMOUSEに戻ります。
-- **MOUSEレイヤーのキー**：文字キーは単独では何も出ず、Cmd／Ctrl／Altを押している間だけ下のキーを送ります。Spaceは単独で押すとポインタ減速、Cmd／Ctrl／Altと一緒なら普通のSpaceです。Windowsでは Win＋マウスボタン位置のキーで元のキー（Win+Lなど）を送ります。修飾キー・矢印・レイヤーキー・ノブはそのまま使えます。
-- 実装：`drivers/keymap/aml_gate.c`、`mod_pass.c`、`mb_pass.c`、`precision.c`
+- **他のレイヤー**：NUMFN／BLUETOOTH／PAN／GESTURE／WINDOW（Space長押し）を押している間はAMLを一時停止し、離すとMOUSEに戻ります。
+- **MOUSEレイヤーのキー**：文字キーは単独では何も出ず、Cmd／Ctrl／Altを押している間だけ下のキーを送ります。Spaceは普通のSpaceで、長押しするとWINDOWになります。Windowsでは Win＋マウスボタン位置のキーで元のキー（Win+Lなど）を送ります。修飾キー・矢印・レイヤーキー・ノブはそのまま使えます。
+- 実装：`drivers/keymap/aml_gate.c`、`mod_pass.c`、`mb_pass.c`
 
 ## 自動低電力ダウンシフト
 
