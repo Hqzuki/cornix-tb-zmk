@@ -5,6 +5,7 @@
  */
 
 #include "cornix.dtsi"
+#include <zephyr/dt-bindings/regulator/nrf5x.h>
 
 &kscan0 {
     //Row pins for nrfmicro - mapped to physical pins
@@ -59,3 +60,10 @@
 };
 
 // vim: set ft=dts
+
+/* nRF52840 DC/DC for REG1 on the LEFT half only (works on hardware,
+ * 2026-12-03). The right half stopped working with it (no DC/DC inductor
+ * there, as the stock board Kconfig hinted), so it stays on the LDO. */
+&reg1 {
+    regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
