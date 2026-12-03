@@ -218,9 +218,7 @@
 &trans     &trans     &trans     &trans      &trans     &trans                         &trans     &trans                &trans     &trans     &trans
             >;
 
-            /* &trans: the knobs fall through to MAC/WIN in AML (ZMK skips a
-             * sensor binding that cannot take rotation, here &trans). */
-            sensor-bindings = <&trans &trans>;
+            /* No sensor-bindings: the knobs fall through to MAC/WIN in AML. */
         };
     };
 };
