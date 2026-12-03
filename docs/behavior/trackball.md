@@ -30,8 +30,8 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 ## 自動マウスレイヤー（AML）
 
 - **開始**：150 ms以内に40カウント（分周前。従来の20カウントと同じ距離）以上ボールが動くとMOUSE（レイヤー6）に入ります。時間では解除しません。
-- **解除**：LANG1／LANG2を送ったとき（タップ）。LANG2キーの長押し（PAN）では解除しません。Shiftだけ押して文字キーを打ったとき、NUMFNで何か打ったときも解除します。
-- **他のレイヤー**：NUMFN／BLUETOOTH／PAN／GESTURE／WINDOW（Space長押し）を押している間はAMLを一時停止し、離すとMOUSEに戻ります。
+- **解除**：LANG1／LANG2を送ったとき（タップ）。LANG2キーの長押し（PAN）やLANG1キーの長押し（NUM）では解除しません。Shiftだけ押して文字キーを打ったとき、FN／NUMで何か打ったときも解除します。
+- **他のレイヤー**：FN／NUM／BLUETOOTH／PAN／GESTURE／WINDOW（Space長押し）を押している間はAMLを一時停止し、離すとMOUSEに戻ります。
 - **MOUSEレイヤーのキー**：文字キーは単独では何も出ず、Cmd／Ctrl／Altを押している間だけ下のキーを送ります。Spaceは普通のSpaceで、長押しするとWINDOWになります。Windowsでは Win＋マウスボタン位置のキーで元のキー（Win+Lなど）を送ります。修飾キー・矢印・レイヤーキー・ノブはそのまま使えます。
 - 実装：`drivers/keymap/aml_gate.c`、`mod_pass.c`、`mb_pass.c`
 

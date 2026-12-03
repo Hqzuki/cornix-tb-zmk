@@ -1,17 +1,18 @@
 # レイヤーの挙動
 
-Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます。現在は8レイヤーです。
+Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます。現在は9レイヤーです。
 
 | ID | 名前 | 用途 |
 | ---: | --- | --- |
 | 0 | MAC | macOS／iOS／iPadOS用の基本配列。OS自動判定で有効になる |
 | 1 | WIN | Windows／Linux系および判定前の基本配列 |
-| 2 | NUMFN | 左手に数字・記号・括弧入力、右手にF1〜F12 |
+| 2 | FN | 右親指の`&mo 2`長押し中、左手3列にF1〜F12 |
 | 3 | BLUETOOTH | Bluetooth接続先の選択と削除 |
 | 4 | PAN | トラックボールでスクロール |
 | 5 | GESTURE | トラックボールの方向ジェスチャーでウィンドウ／デスクトップ操作 |
 | 6 | MOUSE | カーソル移動とマウスボタン。自動マウスレイヤー（AML）からも使われる |
 | 7 | WINDOW | Spaceの長押し中、ボールの上下左右でウィンドウ移動 |
+| 8 | NUM | LANG1の長押し中（`&lt 8 LANG1`）、左手に数字・記号・括弧入力 |
 
 ## 基本配列と自動OS判定
 
@@ -19,7 +20,7 @@ Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます�
 
 ## 補助レイヤー
 
-- NUMFN、BLUETOOTH、PANなどはキー操作で一時的に有効にするレイヤーです。対応キーの割当はKeymap Editorで確認・変更できます。
+- FN、NUM、BLUETOOTH、PANなどはキー操作で一時的に有効にするレイヤーです。対応キーの割当はKeymap Editorで確認・変更できます。
 - MOUSEはトラックボールの動きで一時的に有効になります。動作中に通常キーの大半を押しても維持し、LANG1またはLANG2で解除します。
 - GESTURE（ID 5）はボールの方向をショートカットに変換します。カーソル移動は送りません。
 - WINDOW（ID 7）はSpace長押し（`&lt 7 SPACE`）で有効になります。キーはすべて下のレイヤーのまま、ボールだけがウィンドウ移動になります（AML中も同じ）。

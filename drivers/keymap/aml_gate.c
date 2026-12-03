@@ -4,13 +4,13 @@
  * typing on the keys next to it) does not switch to the MOUSE layer.
  * The cursor itself is not affected: every event continues down the chain.
  *
- * Suspend: while one of suspend-layers (NUMFN, BLUETOOTH, PAN, GESTURE) is
+ * Suspend: while one of suspend-layers (FN, BLUETOOTH, PAN, GESTURE, NUM) is
  * active, AML is switched off so that layer's keys work, and it comes back
  * when the last of them is released.
  * Ending AML: sending one of cancel-keycodes (LANG1/LANG2) ends AML, and also
  * drops a suspension so it does not come back. This is keyed on the keycode,
  * not the key position, so holding LANG2's key for PAN does not end AML.
- * So does typing on a type-cancel layer (NUMFN): pressing any key there other
+ * So does typing on a type-cancel layer (FN, NUM): pressing any key there other
  * than the type-cancel-ignore positions (the layer key itself) ends AML.
  */
 #define DT_DRV_COMPAT custom_input_processor_aml_gate

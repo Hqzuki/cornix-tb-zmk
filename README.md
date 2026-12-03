@@ -5,7 +5,7 @@ Cornix左手をCentral、Cornix右手とXIAO BLE（PAW3222トラックボール�
 ## 主な機能
 
 - Windows／Mac配列の自動OS判定
-- NUMFN、PAN、GESTURE、MOUSE、BLUETOOTHレイヤー
+- FN、NUM、PAN、GESTURE、MOUSE、BLUETOOTHレイヤー
 - PAW3222のカーソル・スクロール・デスクトップ操作
 - Cornix左右のレイヤー／Bluetooth接続先LED表示、Bluetoothレイヤーの電池表示
 - 5分後のDeep Sleepと、ボール操作によるXIAOの復帰

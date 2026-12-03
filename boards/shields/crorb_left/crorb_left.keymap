@@ -138,16 +138,16 @@
             <&scroll_inertia>, <&zip_scroll_scaler 1 12>;
     };
 
-    /* While NUMFN or BLUETOOTH is held the ball does nothing: no cursor
+    /* While FN, BLUETOOTH or NUM is held the ball does nothing: no cursor
      * motion and no AML (scaled to 0, like the GESTURE layer's pointer). */
     held_layer_still {
-        layers = <2 3>;
+        layers = <2 3 8>;
         input-processors = <&zip_xy_scaler 0 1>;
     };
 
     /* Windows cursor (WIN layer 1 on top): AML gate on full counts, then
      * halve, exactly what the XIAO used to send. Last, so every layer above
-     * (NUMFN, BLUETOOTH, PAN, GESTURE, WINDOW) still wins. */
+     * (FN, BLUETOOTH, PAN, GESTURE, WINDOW, NUM) still wins. */
     win_cursor {
         layers = <1>;
         input-processors = <&zip_xy_transform
@@ -166,15 +166,16 @@
         layer = <6>;
         threshold = <40>;
         window-ms = <150>;
-        /* Holding NUMFN, BLUETOOTH, PAN or GESTURE pauses AML; it returns to
+        /* Holding FN, BLUETOOTH, PAN, GESTURE or NUM pauses AML; it returns to
          * MOUSE when released. Sending LANG1/LANG2 ends AML (a tap of the
-         * PAN/LANG2 key does, holding it for PAN does not). WINDOW (held
+         * PAN/LANG2 or NUM/LANG1 key does, holding it does not). WINDOW (held
          * Space) pauses it too. */
-        suspend-layers = <2 3 4 5 7>;
+        suspend-layers = <2 3 4 5 7 8>;
         cancel-keycodes = <LANG1 LANG2>;
-        /* Typing on NUMFN (any key but its &mo 2 at 44) ends AML for good. */
-        type-cancel-layers = <2>;
-        type-cancel-ignore = <44>;
+        /* Typing on FN or NUM (any key but their layer keys: &mo 2 at 44,
+         * &lt 8 LANG1 at 45) ends AML for good. */
+        type-cancel-layers = <2 8>;
+        type-cancel-ignore = <44 45>;
     };
 
     behaviors {
