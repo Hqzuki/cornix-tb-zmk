@@ -31,9 +31,10 @@
                            <&xiao_d 8 GPIO_ACTIVE_HIGH>,
                            <&xiao_d 9 GPIO_ACTIVE_HIGH>,
                            <&xiao_d 10 GPIO_ACTIVE_HIGH>;
-        /* Sensor at 1976 CPI (finer detection), output halved: ~988 effective. */
+        /* Full sensor counts are sent; the central halves them except for the
+         * Mac cursor (see crorb_left.keymap), so Mac gets finer steps. */
         res-cpi = <1596>;
-        output-divisor = <2>;
+        output-divisor = <1>;
         poll-interval-ms = <15>; /* matches the 15 ms host interval */
         /* Raw sensor output: no deadzone (user wants no motion shaping). */
         deadzone = <0>;

@@ -101,6 +101,13 @@
      * No time-out and no key position ends it (&zip_temp_layer has no
      * excluded-positions, so it never listens to keys); &aml_gate ends it on
      * LANG1/LANG2. */
+    /* The XIAO sends full sensor counts (1596 CPI). This base chain is the
+     * Mac cursor (MAC = default layer, no WIN on top): counts stay full so
+     * the cursor moves in finer steps (Mac tracking speed 1.5 instead of 3,
+     * user 2026-12-03). Every other chain halves them first (zip_xy_scaler
+     * 1 2, remainders kept), so Windows, PAN, gestures and their tuning see
+     * the same ~800 CPI as before. &aml_gate runs before any halving, so
+     * its threshold is in full counts on both OSes. */
     input-processors = <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
         <&aml_gate>;
@@ -111,7 +118,7 @@
         layers = <7>;
         input-processors = <&zip_xy_transform
             (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-            <&window_gesture>, <&zip_xy_scaler 0 1>;
+            <&zip_xy_scaler 1 2>, <&window_gesture>, <&zip_xy_scaler 0 1>;
     };
 
     /* Layer 5 uses desktop gestures, with no pointer output. No axis lock
@@ -121,13 +128,13 @@
         layers = <5>;
         input-processors = <&zip_xy_transform
             (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-            <&zip_mouse_gesture>, <&zip_xy_scaler 0 1>;
+            <&zip_xy_scaler 1 2>, <&zip_mouse_gesture>, <&zip_xy_scaler 0 1>;
     };
 
     pan_scroll {
         layers = <4>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>,
-            <&zip_axis_lock>, <&zip_xy_to_scroll_mapper>,
+            <&zip_xy_scaler 1 2>, <&zip_axis_lock>, <&zip_xy_to_scroll_mapper>,
             <&scroll_inertia>, <&zip_scroll_scaler 1 12>;
     };
 
@@ -137,17 +144,27 @@
         layers = <2 3>;
         input-processors = <&zip_xy_scaler 0 1>;
     };
+
+    /* Windows cursor (WIN layer 1 on top): AML gate on full counts, then
+     * halve, exactly what the XIAO used to send. Last, so every layer above
+     * (NUMFN, BLUETOOTH, PAN, GESTURE, WINDOW) still wins. */
+    win_cursor {
+        layers = <1>;
+        input-processors = <&zip_xy_transform
+            (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
+            <&aml_gate>, <&zip_xy_scaler 1 2>;
+    };
 };
 
 / {
-    /* Auto-mouse gate: AML (MOUSE layer 6) starts only after 20 counts of ball
+    /* Auto-mouse gate: AML (MOUSE layer 6) starts only after 40 full counts (20 of the old halved ones) of ball
      * travel within 150 ms; micro-vibration is ignored. See drivers/keymap/aml_gate.c. */
     aml_gate: aml_gate {
         compatible = "custom,input-processor-aml-gate";
         #input-processor-cells = <0>;
         processor = <&zip_temp_layer>;
         layer = <6>;
-        threshold = <20>;
+        threshold = <40>;
         window-ms = <150>;
         /* Holding NUMFN, BLUETOOTH, PAN or GESTURE pauses AML; it returns to
          * MOUSE when released. Sending LANG1/LANG2 ends AML (a tap of the
