@@ -112,7 +112,7 @@
 &kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A      &kp S         &kp D      &kp F        &kp G                                      &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
 &kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (4) LG(LS(N3))  &lt (4) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
-&kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 8 SPACE  &lt 5 LANG2  &mo 6                                      &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
+&kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 5 SPACE  &lt 6 LANG2  &mo 7                                      &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
 
             sensor-bindings =
@@ -126,7 +126,7 @@
 &kp ESC         &kp Q         &kp W         &kp E      &kp R        &kp T                               &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A         &kp S         &kp D      &kp F        &kp G                               &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
 &kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 4 PSCRN  &lt (4) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
-&kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 8 SPACE  &lt 5 LANG2  &mo 6                               &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
+&kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 5 SPACE  &lt 6 LANG2  &mo 7                               &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
 
             sensor-bindings =
@@ -173,6 +173,18 @@
             sensor-bindings = <&enc_off &enc_off>;
         };
 
+        /* Held Space (&lt 5 SPACE): the ball moves windows (gestures in
+         * crorb_left.keymap); keys fall through. */
+        WINDOW {
+            display-name = "WINDOW";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans          &trans  &trans  &trans
+            >;
+        };
+
         PAN {
             display-name = "PAN";
             bindings = <
@@ -207,18 +219,6 @@
             >;
 
             /* No sensor-bindings: the knobs fall through to MAC/WIN in AML. */
-        };
-
-        /* Held Space (&lt 8 SPACE): the ball moves windows (gestures in
-         * crorb_left.keymap); keys fall through. */
-        WINDOW {
-            display-name = "WINDOW";
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans                  &trans  &trans          &trans  &trans  &trans
-            >;
         };
     };
 };
